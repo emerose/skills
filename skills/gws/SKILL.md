@@ -17,11 +17,21 @@ description: >-
   "add a calendar event", "read that Google Doc", "append a row to my sheet" —
   and ESPECIALLY when more than one Google account is involved ("check both my
   accounts", "my work calendar vs personal"). Driven by the `gog` CLI
-  (openclaw/gogcli). For FDA regulatory documents use regulator; for academic
+  (openclaw/gogcli), but prefer the Personal Assistant's own `mail` and
+  `calendar` tools for Gmail and Calendar whenever they are available; use `gog`
+  only for what they can't do (Drive, Docs, Sheets, Contacts, Tasks) or when
+  they are unavailable. For FDA regulatory documents use regulator; for academic
   papers use bibliographer; this skill is personal Google Workspace, not research.
 ---
 
 # Google Workspace (gws)
+
+**Tool precedence.** For Gmail and Calendar (search, read, draft, label,
+archive, events), use the Personal Assistant's native `mail` and `calendar` tools
+first. They are the owner's preferred path and already cover every connected
+account. Reach for `gog` only for what those tools don't do (Drive, Docs, Sheets,
+Contacts, Tasks), or when the Assistant tools are unavailable and the owner has
+okayed the fallback.
 
 This skill lets you read and act on a user's **Gmail, Google Calendar, and Google
 Drive** (and Docs/Sheets/Slides/Contacts/Tasks) across **multiple Google accounts
