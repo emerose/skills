@@ -49,6 +49,10 @@ class Store:
         self.home = home
         self.lib = lib
         self._store_dirname = STORE_DIRNAME
+        # False for an FTS-only open (none requested, or no embedder could be
+        # built); ``embedder_reason`` records why in the second case.
+        self.semantic_available: bool = bool(getattr(lib, "has_embedder", True))
+        self.embedder_reason: str | None = None
 
     # ---- lifecycle ----------------------------------------------------------
     @classmethod
@@ -59,6 +63,7 @@ class Store:
         embedding: str | None = None,
         model: str | None = None,
         read_only: bool = False,
+        want_semantic: bool = False,
     ) -> "Store":
         """Open (creating if needed) the libkit library under ``home/.scientist``.
 
@@ -76,6 +81,11 @@ class Store:
         ``libkit.errors.ReadOnlyStore`` on any write method, so it must be
         reserved for commands that only read. A missing catalog is surfaced up
         front (rather than as a lower-level libkit failure).
+
+        A read-only open builds no embedder unless ``want_semantic=True`` (only
+        ``sci query``), so listing and full-text reads need no embedding backend.
+        If one is wanted and can't be built, the store opens FTS-only with
+        :attr:`semantic_available` ``False``. A writable open always needs one.
         """
         from libkit import Library
         from libkit.errors import EmbedderMismatch
@@ -94,14 +104,27 @@ class Store:
                 f"no scientist store at {home} ({STORE_DIRNAME}/{DB_FILENAME} missing) — "
                 "run `sci init` to create one first."
             )
+        reason: str | None = None
         try:
-            lib = Library.open(
-                db_path,
-                embedding=embedding,
-                model=model,
-                allow_embedder_mismatch=allow_mismatch,
-                read_only=read_only,
-            )
+            if read_only and not want_semantic:
+                lib = Library.open_reader(db_path)
+            else:
+                try:
+                    lib = Library.open(
+                        db_path,
+                        embedding=embedding,
+                        model=model,
+                        allow_embedder_mismatch=allow_mismatch,
+                        read_only=read_only,
+                    )
+                except EmbedderMismatch:
+                    raise
+                except (RuntimeError, ValueError) as e:
+                    if not read_only:
+                        raise
+                    # No usable backend: a read degrades to full-text.
+                    reason = str(e)
+                    lib = Library.open_reader(db_path)
         except EmbedderMismatch as e:
             raise EmbedderConfigError(
                 "this library was built with a different embedding backend than the "
@@ -112,7 +135,9 @@ class Store:
                 "library was created, or set SCIENTIST_ALLOW_EMBEDDER_MISMATCH=1 to "
                 "override (only if you know the two are vector-compatible)."
             ) from e
-        return cls(home, lib)
+        store = cls(home, lib)
+        store.embedder_reason = reason
+        return store
 
     async def close(self) -> None:
         await self.lib.close()
@@ -168,9 +193,11 @@ class Store:
         return await self.all_records(filters)
 
     async def query(self, text: str, *, limit: int = 8,
-                    filters: dict[str, Any] | None = None) -> list[Any]:
-        """Semantic + full-text search inside the indexed content (libkit hybrid)."""
-        return await self.lib.query(text, limit=limit, filters=filters)
+                    filters: dict[str, Any] | None = None,
+                    fts_only: bool = False) -> list[Any]:
+        """Semantic + full-text search inside the indexed content (libkit hybrid),
+        or full-text only with ``fts_only=True``."""
+        return await self.lib.query(text, limit=limit, filters=filters, fts_only=fts_only)
 
     async def leading_text(self, document_id: str, chunks: int = 3) -> str:
         from libkit.errors import ChunkNotFound

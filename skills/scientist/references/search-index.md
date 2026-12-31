@@ -53,8 +53,11 @@ file + metadata. Four document *kinds*, distinguished by the `kind` metadata key
 
 ## Setup: keys & the embedding backend
 
-Opening the library constructs an embedder (libkit fixes the vector dimension at creation), so
-**every command needs an embedding backend**. Keys in `~/.env`:
+Writing (`init`, `index`, `reindex`, `intake`, `review`, …) embeds, so it needs an embedding
+backend. Listing and full-text reads (`list`, `show`, `search`, `check`, …) need none. `query` is
+semantic when a backend is available and otherwise warns and falls back to full-text search.
+Keys go in the environment, `$ASSISTANT_SECRETS_DIR` files (e.g. `deepinfra-api-key`) or
+`~/.env`, taking precedence in that order:
 - **`DEEPINFRA_API_KEY`** (default) — remote embeddings (Qwen3-Embedding-0.6B, dim 1024), no local
   download. `SCIENTIST_EMBEDDING` defaults to `remote`; set `local` with `libkit[fancychunk-*]` for on-device.
 - **`DATALAB_API_KEY`** — optional; high-quality PDF parse + OCR for scanned reports.

@@ -145,6 +145,10 @@ _READ_ONLY_COMMANDS = frozenset({
 })
 
 
+# Only `query` embeds; every other read opens without an embedder.
+_SEMANTIC_COMMANDS = frozenset({"query"})
+
+
 def register(sub: argparse._SubParsersAction) -> None:
     """Register the store subcommands on an existing ``sci`` subparser action.
 
@@ -237,7 +241,8 @@ async def _run(args: argparse.Namespace) -> None:
         return
     read_only = args.cmd in _READ_ONLY_COMMANDS
     try:
-        store = Store.open(home, read_only=read_only)
+        store = Store.open(home, read_only=read_only,
+                           want_semantic=args.cmd in _SEMANTIC_COMMANDS)
     except EmbedderConfigError as e:
         die(str(e))
     except FileNotFoundError as e:
