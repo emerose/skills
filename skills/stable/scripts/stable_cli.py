@@ -51,12 +51,40 @@ EXIT_RATE_LIMITED = 7
 # --------------------------------------------------------------------------- #
 # env / .env loading
 # --------------------------------------------------------------------------- #
+_SECRET_KEYS = ("DEEPINFRA_API_KEY", "DATALAB_API_KEY", "S2_API_KEY",
+                "OPENFDA_API_KEY", "STABLE_API_KEY")
+
+
+def _load_secret_files() -> None:
+    """Fill unset service keys from ``$ASSISTANT_SECRETS_DIR/<name>`` files
+    (``DEEPINFRA_API_KEY`` -> ``deepinfra-api-key``).
+
+    Runs before the .env files, so the order is: real environment, secret file,
+    .env. A secret file is handed to this run on purpose; a .env is whatever
+    happens to be lying around. Missing, unreadable or empty files are skipped."""
+    secrets_dir = os.environ.get("ASSISTANT_SECRETS_DIR")
+    if not secrets_dir:
+        return
+    for key in _SECRET_KEYS:
+        if key in os.environ:
+            continue
+        try:
+            path = Path(secrets_dir) / key.lower().replace("_", "-")
+            value = path.read_text(encoding="utf-8").removesuffix("\n")
+            if value:
+                os.environ[key] = value
+        except (OSError, ValueError):
+            continue
+
+
 def _load_dotenv() -> None:
     """Populate os.environ from .env files without adding a dependency.
 
     Search order (first wins, real env always wins): ./.env, each parent of this
-    script, then ~/.env (the recommended consolidated location).
+    script, then ~/.env (the recommended consolidated location). Service keys
+    still unset are first filled from secret files.
     """
+    _load_secret_files()
     seen: set[Path] = set()
     candidates = [Path.cwd() / ".env"]
     for parent in Path(__file__).resolve().parents:

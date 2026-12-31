@@ -9,6 +9,7 @@ format-aware tabular dump, and the derived-entity views.
 from __future__ import annotations
 
 import argparse
+import sys
 from pathlib import Path
 
 from ..cli_utils import die, emit_json
@@ -104,7 +105,16 @@ async def cmd_search(store: Store, args: argparse.Namespace) -> None:
 async def cmd_query(store: Store, args: argparse.Namespace) -> None:
     """Semantic + full-text search inside indexed content (libkit hybrid)."""
     filters = {"kind": args.kind} if args.kind else None
-    results = await store.query(args.text, limit=args.limit, filters=filters)
+    fts_only = not store.semantic_available
+    if fts_only:
+        print("warning: semantic search is UNAVAILABLE — no embedder could be built "
+              f"({store.embedder_reason or 'no embedding backend is configured'}).\n"
+              "  Falling back to FULL-TEXT (BM25) search only. To restore semantic "
+              "search, set DEEPINFRA_API_KEY (SCIENTIST_EMBEDDING=remote) or install "
+              "a local model (libkit[fancychunk-*], SCIENTIST_EMBEDDING=local).",
+              file=sys.stderr)
+    results = await store.query(args.text, limit=args.limit, filters=filters,
+                                fts_only=fts_only)
     out = []
     for r in results:
         chunk = r.chunk
@@ -128,10 +138,14 @@ async def cmd_query(store: Store, args: argparse.Namespace) -> None:
             hit["report_id"] = meta.get("report_id")
             hit["scope"] = meta.get("scope")
             hit["report_title"] = meta.get("title")
+        if fts_only:
+            hit["mode"] = "fts"
         out.append(hit)
     if args.json:
         emit_json(out)
         return
+    if fts_only:
+        print("[FTS-only] keyword (BM25) matches — semantic search unavailable")
     if not out:
         print("(no results)")
         return

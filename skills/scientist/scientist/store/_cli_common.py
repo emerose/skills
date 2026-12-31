@@ -25,9 +25,37 @@ from ..cli_utils import die  # re-exported for handler call sites
 MAX_EMBED_BYTES = 25 * 1024 * 1024
 
 
+_SECRET_KEYS = ("DEEPINFRA_API_KEY", "DATALAB_API_KEY", "S2_API_KEY",
+                "OPENFDA_API_KEY", "STABLE_API_KEY")
+
+
+def _load_secret_files() -> None:
+    """Fill unset service keys from ``$ASSISTANT_SECRETS_DIR/<name>`` files
+    (``DEEPINFRA_API_KEY`` -> ``deepinfra-api-key``).
+
+    Runs before the .env files, so the order is: real environment, secret file,
+    .env. A secret file is handed to this run on purpose; a .env is whatever
+    happens to be lying around. Missing, unreadable or empty files are skipped."""
+    secrets_dir = os.environ.get("ASSISTANT_SECRETS_DIR")
+    if not secrets_dir:
+        return
+    for key in _SECRET_KEYS:
+        if key in os.environ:
+            continue
+        try:
+            path = Path(secrets_dir) / key.lower().replace("_", "-")
+            value = path.read_text(encoding="utf-8").removesuffix("\n")
+            if value:
+                os.environ[key] = value
+        except (OSError, ValueError):
+            continue
+
+
 def _load_dotenv(home: Path) -> None:
     """Load KEY=VALUE pairs from .env files (stdlib only). Real env + earlier
-    files win. Search: home, cwd, this script's parents, then ~/.env."""
+    files win. Search: home, cwd, this script's parents, then ~/.env. Service
+    keys still unset are first filled from secret files."""
+    _load_secret_files()
     here = Path(__file__).resolve()
     candidates = [home / ".env", Path.cwd() / ".env",
                   *[p / ".env" for p in here.parents], Path.home() / ".env"]

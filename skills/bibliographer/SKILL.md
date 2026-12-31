@@ -62,7 +62,8 @@ model configured. Only a *writable* command (`add`/`import`/`fetch`/…) errors 
 no backend exists, and only `bib query` degrades: with no usable embedder it prints
 a loud `[FTS-only]` warning to stderr and runs a keyword (BM25) search instead of
 silently pretending the results are semantic. Put keys in `~/.env` (the tool loads
-it automatically; see `.env.example`):
+it automatically; see `.env.example`), or provide them as files in
+`$ASSISTANT_SECRETS_DIR` (`deepinfra-api-key`, …), which win over `.env`:
 
 - **`DEEPINFRA_API_KEY`** + `BIBLIOGRAPHER_EMBEDDING=remote` — recommended: remote
   embeddings (Qwen3-Embedding-0.6B, dim 1024), so **no local model download**.

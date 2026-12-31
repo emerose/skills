@@ -80,7 +80,8 @@ text) and to run **semantic `reg query`**. It is **not** needed to read or
 full-text search an existing library: `list`, `search`, `show`, `text`, `check`,
 and the source *discovery* commands (`drugsfda search`, `guidance search`,
 `adcomm sync` without `--add`) all open the store FTS-only (or don't touch it) and
-work with no key. Put keys in `~/.env` (the tool loads it automatically):
+work with no key. Put keys in `~/.env` (the tool loads it automatically), or provide
+them as files in `$ASSISTANT_SECRETS_DIR` (`deepinfra-api-key`, …), which win over `.env`:
 
 - **`DEEPINFRA_API_KEY`** + `REGULATOR_EMBEDDING=remote` — recommended: remote
   embeddings (no local model download). Alternatively install
