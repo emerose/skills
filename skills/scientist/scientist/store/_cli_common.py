@@ -36,7 +36,11 @@ def _load_dotenv(home: Path) -> None:
         if env_path in seen or not env_path.is_file():
             continue
         seen.add(env_path)
-        for line in env_path.read_text(encoding="utf-8").splitlines():
+        try:
+            lines = env_path.read_text(encoding="utf-8").splitlines()
+        except OSError:
+            continue  # unreadable (e.g. a sandbox denies it): go on without it
+        for line in lines:
             line = line.strip()
             if not line or line.startswith("#") or "=" not in line:
                 continue
