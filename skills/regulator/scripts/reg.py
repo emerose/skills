@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run --quiet --script
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["libkit>=0.5.0", "pypdf>=4.0", "httpx>=0.27", "diskcache>=5.6", "platformdirs>=4.0"]
+# dependencies = ["libkit>=0.5.0", "chonkie>=1.0,<2", "pypdf>=4.0", "httpx>=0.27", "diskcache>=5.6", "platformdirs>=4.0"]
 # ///
 """reg — a libkit-backed library of FDA regulatory documents.
 
@@ -71,7 +71,11 @@ def _load_dotenv(home: Path | None = None) -> None:
         if env_path in seen or not env_path.is_file():
             continue
         seen.add(env_path)
-        for line in env_path.read_text(encoding="utf-8").splitlines():
+        try:
+            lines = env_path.read_text(encoding="utf-8").splitlines()
+        except OSError:
+            continue  # unreadable (e.g. a sandbox denies it): go on without it
+        for line in lines:
             line = line.strip()
             if not line or line.startswith("#") or "=" not in line:
                 continue
