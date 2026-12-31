@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run --quiet --script
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["libkit>=0.5.0", "chonkie>=1.0,<2", "pypdf>=4.0", "httpx>=0.27", "diskcache>=5.6", "platformdirs>=4.0"]
+# dependencies = ["libkit>=0.5.0", "chonkie>=1.0,<2", "duckdb>=1.0,<2", "pypdf>=4.0", "httpx>=0.27", "diskcache>=5.6", "platformdirs>=4.0"]
 # ///
 """reg — a libkit-backed library of FDA regulatory documents.
 
