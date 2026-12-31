@@ -14,7 +14,8 @@ password — never commit it or paste it into shared logs.
 
 1. `--api-key <key>` on the command line (avoid — ends up in shell history).
 2. `STABLE_API_KEY` in the real environment.
-3. A `STABLE_API_KEY=…` line in a `.env` file: `./.env`, then any parent of the
+3. A `stable-api-key` file in `$ASSISTANT_SECRETS_DIR`.
+4. A `STABLE_API_KEY=…` line in a `.env` file: `./.env`, then any parent of the
    script, then **`~/.env`**. Real env vars always win over `.env`.
 
 ### Preferred: macOS Keychain + direnv

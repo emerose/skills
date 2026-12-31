@@ -61,14 +61,42 @@ def _default_home() -> Path:
     return Path(h).expanduser() if h else FALLBACK_HOME
 
 
+_SECRET_KEYS = ("DEEPINFRA_API_KEY", "DATALAB_API_KEY", "S2_API_KEY",
+                "OPENFDA_API_KEY", "STABLE_API_KEY")
+
+
+def _load_secret_files() -> None:
+    """Fill unset service keys from ``$ASSISTANT_SECRETS_DIR/<name>`` files
+    (``DEEPINFRA_API_KEY`` -> ``deepinfra-api-key``).
+
+    Runs before the .env files, so the order is: real environment, secret file,
+    .env. A secret file is handed to this run on purpose; a .env is whatever
+    happens to be lying around. Missing, unreadable or empty files are skipped."""
+    secrets_dir = os.environ.get("ASSISTANT_SECRETS_DIR")
+    if not secrets_dir:
+        return
+    for key in _SECRET_KEYS:
+        if key in os.environ:
+            continue
+        try:
+            path = Path(secrets_dir) / key.lower().replace("_", "-")
+            value = path.read_text(encoding="utf-8").removesuffix("\n")
+            if value:
+                os.environ[key] = value
+        except (OSError, ValueError):
+            continue
+
+
 def _load_dotenv(home: Path | None = None) -> None:
     """Load KEY=VALUE pairs from .env files into the environment (stdlib only).
 
     Search order: the library ``home``, the current directory, every parent of
     this script (so a repo-root .env is found), then ``~/.env`` (the
     consolidated location). Real environment variables and earlier files win —
-    a later file never overrides a value already set.
+    a later file never overrides a value already set. Service keys still unset
+    are first filled from secret files (:func:`_load_secret_files`).
     """
+    _load_secret_files()
     here = Path(__file__).resolve()
     candidates = [
         *([home / ".env"] if home is not None else []),
