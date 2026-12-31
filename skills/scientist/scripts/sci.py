@@ -9,6 +9,7 @@
 #   "pdfplumber>=0.11",
 #   "libkit>=0.4.0",
 #   "chonkie>=1.0,<2",  # libkit 0.5 imports a name chonkie 2 removed
+#   "duckdb>=1.0,<2",  # libkit 0.5 text search fails to bind on duckdb 2
 #   "platformdirs>=4.0",
 #   "pytest-grounding>=0.0.3",
 # ]
