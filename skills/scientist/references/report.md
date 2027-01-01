@@ -325,7 +325,8 @@ inspect the regenerated document.
 Two fresh-context subagent reviews are **mandatory before a report is final**, alongside the
 `sci report` audit (not after it): the **§3 prose↔claims pass** (does every quantitative sentence
 map to a claim that contains that value; is each citation on-topic; is any number a `derived`
-combination) and the **voice/tone review** (does it read like peer prose, not an LLM essay). Both
+combination) and the **voice/tone review** (does it read like peer prose, not an LLM essay, and can
+a fresh reader restate each section's finding correctly). Both
 must be **delegated to a fresh-context subagent** — the author carries the same finish-line bias
 that produced the draft and will wave through exactly what the mechanical audit can't see. The full
 procedure for each (what to hand the subagent, how to prompt it adversarially, the blocking-vs-
