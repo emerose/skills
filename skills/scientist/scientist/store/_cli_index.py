@@ -153,8 +153,9 @@ async def _index_experiment(store: Store, exp_dir: Path,
 def _load_grounding_report(exp_dir: Path, override: str | None) -> tuple[Path, list[dict[str, Any]]]:
     """Locate + parse the grounding_report.json for an experiment.
 
-    Search order: ``--report PATH`` if given, else ``<exp>/analysis/grounding_report.json``
-    then ``<exp>/grounding_report.json`` (the shared :mod:`provenance` locate ladder).
+    Search order: ``--report PATH`` if given, else ``<exp>/analysis/grounding_report.json``,
+    ``<exp>/grounding_report.json``, then ``<exp>/analysis/claims/grounding_report.json``
+    (the shared :mod:`provenance` locate ladder).
     Returns the resolved path + the claims list. Dies with a clear, actionable error if no
     report is found or it's malformed.
     """
@@ -233,18 +234,29 @@ async def cmd_index_claims(store: Store, args: argparse.Namespace) -> None:
         die(f"no experiment matching {args.experiment!r} under {store.home}")
     exp_dir, exp_id = found
     report_path, claims = _load_grounding_report(exp_dir, args.report)
+    stale = provenance.stale_reasons(exp_dir, report_path, claims)
+    if stale:
+        what = f"{store.relpath(report_path)} looks stale: {'; '.join(stale)}"
+        if not getattr(args, "allow_stale", False):
+            die(f"{what}.\nNothing was indexed. {_STALE_HINT}")
+        print(f"warning: {what}. Indexing it anyway (--allow-stale).", file=sys.stderr)
     indexed, pruned = await _index_report_claims(store, exp_id, claims)
     if args.json:
         emit_json({"exp_id": exp_id, "report": store.relpath(report_path),
-                   "indexed": indexed, "pruned": pruned})
+                   "indexed": indexed, "pruned": pruned, "stale": stale})
     else:
         print(f"indexed {indexed} claims for {exp_id} "
               f"(from {store.relpath(report_path)}); pruned {pruned} stale")
 
 
+_STALE_HINT = ("Re-run the claims with --grounding-out to refresh the report, "
+               "or pass --allow-stale to index it as it is.")
+
+
 async def _index_all_claims(store: Store, args: argparse.Namespace) -> None:
     """``index-claims --all``: every experiment plus ``program/``, from the default report
-    locations. Names what it could not index, and exits 1 if claims were left out."""
+    locations. Names what it could not index (no report, unreadable, or stale), and exits 1
+    if claims were left out."""
     units: list[tuple[Path, str]] = []
     for child in sorted(store.home.iterdir()):
         if not child.is_dir():
@@ -261,8 +273,9 @@ async def _index_all_claims(store: Store, args: argparse.Namespace) -> None:
         report_path = provenance.find_report(folder)
         if report_path is None:
             if any(any((folder / d).rglob("test_*.py")) for d in ("analysis/claims", "claims")):
-                failed.append({"exp_id": exp_id, "reason": "has claim tests but no report at "
-                               "analysis/grounding_report.json or grounding_report.json"})
+                failed.append({"exp_id": exp_id, "reason": "has claim tests but no "
+                               "grounding_report.json in analysis/, the folder itself "
+                               "or analysis/claims/"})
             continue
         used.add(report_path.resolve())
         try:
@@ -275,15 +288,22 @@ async def _index_all_claims(store: Store, args: argparse.Namespace) -> None:
             failed.append({"exp_id": exp_id,
                            "reason": f"{store.relpath(report_path)} has no 'claims' list"})
             continue
+        stale = provenance.stale_reasons(folder, report_path, claims)
+        if stale:
+            what = f"{store.relpath(report_path)} looks stale: {'; '.join(stale)}"
+            if not getattr(args, "allow_stale", False):
+                failed.append({"exp_id": exp_id, "reason": what})
+                continue
+            print(f"warning: {what}. Indexing it anyway (--allow-stale).", file=sys.stderr)
         indexed, pruned = await _index_report_claims(store, exp_id, claims)
         done.append({"exp_id": exp_id, "report": store.relpath(report_path),
-                     "indexed": indexed, "pruned": pruned})
+                     "indexed": indexed, "pruned": pruned, "stale": stale})
         if not args.json:
             print(f"  {exp_id}: {indexed} claims, pruned {pruned} stale "
                   f"(from {store.relpath(report_path)})", flush=True)
 
-    # Reports elsewhere in the tree (the tree root, a claims/ folder, …) are not guessed
-    # at: they may be stale or combine several experiments.
+    # Reports elsewhere in the tree (the tree root, a second report in one experiment, …)
+    # are not guessed at: they may be stale or combine several experiments.
     other = sorted(
         store.relpath(p) for p in store.home.rglob("grounding_report.json")
         if p.resolve() not in used
@@ -295,6 +315,8 @@ async def _index_all_claims(store: Store, args: argparse.Namespace) -> None:
         print(f"indexed {sum(d['indexed'] for d in done)} claims from {len(done)} reports")
         for f in failed:
             print(f"  NOT INDEXED {f['exp_id']}: {f['reason']}")
+        if any("looks stale" in f["reason"] for f in failed):
+            print(f"  {_STALE_HINT}")
         for path in other:
             print(f"  ignored report outside the default locations: {path}")
     if failed:

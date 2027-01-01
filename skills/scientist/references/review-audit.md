@@ -231,7 +231,7 @@ DAG + drift walk).
 > before trusting an audit — the absence is a regenerate step, never a defect to commit.
 
 - **Terminals.** With a grounding report present (default search: `<exp>/analysis/grounding_report.json`,
-  then `<exp>/grounding_report.json`; override with `--report`), each *claim* is a terminal and its cited
+  then `<exp>/grounding_report.json`, then `<exp>/analysis/claims/grounding_report.json`; override with `--report`), each *claim* is a terminal and its cited
   `inputs` are its backing. `--claim <id>` traces just one claim (full nodeid or its trailing name). With
   no report, the README + top `analysis/` artifacts are the terminals.
 - **Break categories** (each names the offending file):

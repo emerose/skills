@@ -28,18 +28,22 @@ GROUNDING_REPORT_NAME = "grounding_report.json"
 # --------------------------------------------------------------------------- #
 def report_candidates(exp_dir: Path) -> list[Path]:
     """The locate ladder for one experiment, in precedence order:
-    ``<exp>/analysis/grounding_report.json`` then ``<exp>/grounding_report.json``.
+    ``<exp>/analysis/grounding_report.json`` (the documented ``--grounding-out``), then
+    ``<exp>/grounding_report.json``, then ``<exp>/analysis/claims/grounding_report.json``
+    (where a run with ``--grounding-out <exp>/analysis/claims`` leaves it).
 
     Returns the candidate paths (whether or not they exist) so a caller can show what it
     looked for; use :func:`find_report` to get the first that is actually a file."""
     exp = Path(exp_dir)
-    return [exp / "analysis" / GROUNDING_REPORT_NAME, exp / GROUNDING_REPORT_NAME]
+    return [exp / "analysis" / GROUNDING_REPORT_NAME, exp / GROUNDING_REPORT_NAME,
+            exp / "analysis" / "claims" / GROUNDING_REPORT_NAME]
 
 
 def find_report(exp_dir: Path, override: Path | str | None = None) -> Path | None:
     """Locate the grounding report for one experiment: ``override`` if given (only when it
     is a file), else the first existing path in the :func:`report_candidates` ladder
-    (``analysis/`` first, then the experiment root). Returns the path, or ``None``."""
+    (``analysis/``, then the experiment root, then ``analysis/claims/``). Returns the
+    path, or ``None``."""
     if override is not None:
         p = Path(override)
         return p if p.is_file() else None
@@ -60,6 +64,59 @@ def iter_reports(home: Path):
         report_path = find_report(child)
         if report_path is not None:
             yield child, report_path
+
+
+# --------------------------------------------------------------------------- #
+# staleness
+# --------------------------------------------------------------------------- #
+def claim_modules(exp_dir: Path) -> list[Path]:
+    """The claim modules a unit's grounding report should reflect: every ``test_*.py``
+    under ``<exp>/analysis/claims/`` (an experiment) or ``<exp>/claims/`` (``program/``)."""
+    exp = Path(exp_dir)
+    return sorted({p for d in ("analysis/claims", "claims") for p in (exp / d).rglob("test_*.py")})
+
+
+def newer_claim_modules(exp_dir: Path, report_path: Path) -> list[Path]:
+    """Claim modules modified after ``report_path`` was written — the report may not match
+    them. An ``mtime`` heuristic (a no-op edit or a fresh checkout also trips it)."""
+    try:
+        written = Path(report_path).stat().st_mtime
+    except OSError:
+        return []
+    newer = []
+    for py in claim_modules(exp_dir):
+        try:
+            if py.stat().st_mtime > written:
+                newer.append(py)
+        except OSError:
+            continue
+    return newer
+
+
+def stale_reasons(exp_dir: Path, report_path: Path,
+                  claims: list[dict[str, Any]] | None = None) -> list[str]:
+    """Why ``report_path`` may no longer describe the unit's claims; ``[]`` if it looks
+    current. Two checks:
+
+    * a claim module is newer than the report (see :func:`newer_claim_modules`);
+    * a claim in the report comes from a module that is no longer among the unit's claim
+      modules (matched by file name, since a node id is relative to wherever pytest ran).
+    """
+    reasons: list[str] = []
+    newer = newer_claim_modules(exp_dir, report_path)
+    if newer:
+        names = ", ".join(p.name for p in newer[:3]) + (", …" if len(newer) > 3 else "")
+        reasons.append(f"{len(newer)} claim module(s) newer than the report ({names})")
+    if claims:
+        present = {p.name for p in claim_modules(exp_dir)}
+        sources = {Path(str(c.get("id") or "").split("::", 1)[0]).name for c in claims}
+        gone = sorted(s for s in sources if s and s not in present)
+        if gone:
+            n = sum(1 for c in claims
+                    if Path(str(c.get("id") or "").split("::", 1)[0]).name in gone)
+            names = ", ".join(gone[:3]) + (", …" if len(gone) > 3 else "")
+            reasons.append(f"{n} claim(s) come from module(s) that no longer exist ({names})")
+    return reasons
 
 
 # --------------------------------------------------------------------------- #

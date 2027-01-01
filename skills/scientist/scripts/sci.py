@@ -122,7 +122,7 @@ def main() -> int:
     p_tr.add_argument("--json", action="store_true", help="machine-readable output")
     p_tr.add_argument("--claim", help="trace just this claim id (full nodeid or its trailing name)")
     p_tr.add_argument("--report", help="grounding_report.json to use "
-                      "(default <exp>/analysis/grounding_report.json then <exp>/grounding_report.json)")
+                      "(default <exp>/analysis/, then <exp>/, then <exp>/analysis/claims/)")
     p_tr.add_argument("--home", help="data-tree root for a report-rooted trace "
                       "(default: $SCIENTIST_HOME or inferred)")
 

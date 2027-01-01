@@ -178,15 +178,24 @@ sci index-claims program      # the program-level claims (program/analysis/groun
 sci index-claims --all        # every experiment plus program/
 ```
 
-`sci index-claims` reads `<exp>/analysis/grounding_report.json` (or `<exp>/grounding_report.json`, or
-`--report PATH`), upserts each claim as a `kind=claim` document — embedded on its **statement**,
+`sci index-claims` reads the first report it finds at `<exp>/analysis/grounding_report.json` (where the
+documented `--grounding-out` puts it), `<exp>/grounding_report.json`, or
+`<exp>/analysis/claims/grounding_report.json` — or `--report PATH` — and upserts each claim as a `kind=claim` document — embedded on its **statement**,
 carrying its **outcome + strength + claim kind** — keyed by a stable `claim_id`
 (`<exp_id>::<test-file>::<node>`, reproducible across runs/machines). It then prunes any claims dropped
 from the report, so the store mirrors the latest run.
 
-`--all` reads only the two default locations in each experiment folder and `program/`. It names each
-folder that has claim tests but no readable report there (and exits 1), and lists reports it ignored
-elsewhere in the tree; re-run those claims with `--grounding-out`, or index one with `--report`.
+**A stale report is refused.** Before indexing, the report is checked against the claim modules beside
+it (`<exp>/analysis/claims/`, or `program/claims/`). It is stale if a claim module was modified after the
+report was written, or if a claim in it comes from a module that no longer exists. `sci index-claims`
+then indexes nothing for that folder, says why, and exits 1: re-run the claims to refresh the report.
+`--allow-stale` indexes it anyway with a warning (the modification-time check also trips on a no-op
+edit or a fresh checkout). The JSON output carries the reasons under `stale`.
+
+`--all` reads only those default locations in each experiment folder and `program/`. It names each
+folder it left out — claim tests but no report, an unreadable report, or a stale one — and exits 1, and
+lists reports it ignored elsewhere in the tree (including a second report in one experiment); re-run
+those claims with `--grounding-out`, or index one with `--report`.
 
 Search them with `sci query "…" --kind claim`. **Pass `--kind claim` whenever you want claims:** without
 it, claims are ranked together with file text, and a few long files can fill every result. The flag also

@@ -8,6 +8,8 @@ DuckDB fetches its vss/fts extensions (cached thereafter).
 import argparse
 import asyncio
 import hashlib
+import os
+import shutil
 import struct
 
 import pytest
@@ -337,24 +339,37 @@ def test_replace_experiment_claims_scoped_to_exp(store):
 # --------------------------------------------------------------------------- #
 # index-claims: program-level claims and --all
 # --------------------------------------------------------------------------- #
-def _index_args(experiment=None, *, all=False, report=None, json=True):
-    return argparse.Namespace(experiment=experiment, all=all, report=report, json=json)
+def _index_args(experiment=None, *, all=False, report=None, json=True, allow_stale=False):
+    return argparse.Namespace(experiment=experiment, all=all, report=report, json=json,
+                              allow_stale=allow_stale)
 
 
-def _write_report(folder, module, statement):
+def _claims_dir(unit):
+    return unit / ("claims" if unit.name == "program" else "analysis/claims")
+
+
+def _write_report(unit, module, statement, *, where="analysis"):
+    """A claim module in the unit's claims folder, then a report of it in ``unit/where``."""
+    _claim_tests(_claims_dir(unit), module)
+    folder = unit / where
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "grounding_report.json").write_text(json.dumps({"claims": [
         {"id": f"{module}::test_a", "statement": statement, "outcome": "passed",
          "strength": "strong", "kind": "result"}]}))
 
 
-def _claim_tests(folder):
+def _claim_tests(folder, module="test_x.py"):
     folder.mkdir(parents=True, exist_ok=True)
-    (folder / "test_x.py").write_text("def test_a():\n    pass\n")
+    (folder / module).write_text("def test_a():\n    pass\n")
+
+
+def _touch_later(path):
+    later = path.stat().st_mtime + 60
+    os.utime(path, (later, later))
 
 
 def test_index_claims_accepts_program(store, capsys):
-    _write_report(store.home / "program" / "analysis", "test_p.py", "Widgets agree.")
+    _write_report(store.home / "program", "test_p.py", "Widgets agree.")
 
     async def go():
         await cmd_index_claims(store, _index_args("program"))
@@ -362,13 +377,14 @@ def test_index_claims_accepts_program(store, capsys):
 
     claims = asyncio.run(go())
     assert [c["claim_id"] for c in claims] == ["program::test_p.py::test_a"]
-    assert json.loads(capsys.readouterr().out)["exp_id"] == "program"
+    out = json.loads(capsys.readouterr().out)
+    assert out["exp_id"] == "program" and out["stale"] == []
 
 
 def test_index_claims_all_covers_experiments_and_program(store, capsys):
     home = store.home
-    _write_report(home / "K1-000001 - Toy" / "analysis", "test_e.py", "Toy turns blue.")
-    _write_report(home / "program" / "analysis", "test_p.py", "Widgets agree.")
+    _write_report(home / "K1-000001 - Toy", "test_e.py", "Toy turns blue.")
+    _write_report(home / "program", "test_p.py", "Widgets agree.")
 
     async def go():
         await cmd_index_claims(store, _index_args(all=True))
@@ -380,13 +396,27 @@ def test_index_claims_all_covers_experiments_and_program(store, capsys):
     assert out["failed"] == [] and out["other_reports"] == []
 
 
+@pytest.mark.parametrize("all_", [False, True])
+def test_index_claims_reads_a_report_in_analysis_claims(store, capsys, all_):
+    unit = store.home / "K1-000002 - Gadget"
+    _write_report(unit, "test_x.py", "Gadget hums.", where="analysis/claims")
+
+    async def go():
+        await cmd_index_claims(store, _index_args(None if all_ else "K1-000002", all=all_))
+        return await store.claims("K1-000002")
+
+    assert len(asyncio.run(go())) == 1
+    assert "K1-000002 - Gadget/analysis/claims/grounding_report.json" in capsys.readouterr().out
+
+
 def test_index_claims_all_names_what_it_left_out(store, capsys):
     home = store.home
-    _write_report(home / "K1-000001 - Toy" / "analysis", "test_e.py", "Toy turns blue.")
-    # claim tests whose report sits outside the default locations
-    stray = home / "K1-000002 - Gadget" / "analysis" / "claims"
-    _claim_tests(stray)
-    _write_report(stray, "test_x.py", "Gadget hums.")
+    _write_report(home / "K1-000001 - Toy", "test_e.py", "Toy turns blue.")
+    # a second report in the same experiment: the first in the ladder wins, this is named
+    toy = home / "K1-000001 - Toy"
+    shutil.copy2(toy / "analysis" / "grounding_report.json", _claims_dir(toy))
+    # claim tests that were never run
+    _claim_tests(home / "K1-000002 - Gadget" / "analysis" / "claims")
     broken = home / "K1-000003 - Gizmo"
     broken.mkdir()
     (broken / "grounding_report.json").write_text("{not json")
@@ -402,7 +432,60 @@ def test_index_claims_all_names_what_it_left_out(store, capsys):
     out = json.loads(capsys.readouterr().out)
     assert [f["exp_id"] for f in out["failed"]] == ["K1-000002", "K1-000003"]
     assert out["other_reports"] == [
-        "K1-000002 - Gadget/analysis/claims/grounding_report.json"]
+        "K1-000001 - Toy/analysis/claims/grounding_report.json"]
+
+
+def _stale_by_edit(home):
+    unit = home / "K1-000001 - Toy"
+    _write_report(unit, "test_e.py", "Toy turns blue.")
+    _touch_later(_claims_dir(unit) / "test_e.py")          # edited after the run
+    return "newer than the report"
+
+
+def _stale_by_removal(home):
+    unit = home / "program"
+    _write_report(unit, "test_old.py", "Widgets agree.")
+    (_claims_dir(unit) / "test_old.py").rename(_claims_dir(unit) / "test_new.py")
+    os.utime(_claims_dir(unit) / "test_new.py", (0, 0))     # only the missing source counts
+    return "no longer exist"
+
+
+@pytest.mark.parametrize("make,ident", [(_stale_by_edit, "K1-000001"),
+                                        (_stale_by_removal, "program")])
+def test_index_claims_refuses_a_stale_report(store, capsys, make, ident):
+    why = make(store.home)
+
+    async def go(**kw):
+        await cmd_index_claims(store, _index_args(ident, **kw))
+
+    with pytest.raises(SystemExit) as stop:
+        asyncio.run(go())
+    assert stop.value.code == 1
+    err = capsys.readouterr().err
+    assert "looks stale" in err and why in err and "--allow-stale" in err
+    assert asyncio.run(store.claims()) == []                # nothing was indexed
+
+    asyncio.run(go(allow_stale=True))
+    out, err = capsys.readouterr()
+    assert "warning" in err and why in err
+    assert json.loads(out)["indexed"] == 1 and json.loads(out)["stale"]
+
+
+def test_index_claims_all_leaves_out_a_stale_report(store, capsys):
+    home = store.home
+    _write_report(home / "K1-000002 - Gadget", "test_x.py", "Gadget hums.")
+    _stale_by_edit(home)
+
+    async def go():
+        with pytest.raises(SystemExit) as stop:
+            await cmd_index_claims(store, _index_args(all=True))
+        assert stop.value.code == 1
+        return await store.claims()
+
+    assert [c["exp_id"] for c in asyncio.run(go())] == ["K1-000002"]
+    out = json.loads(capsys.readouterr().out)
+    assert [f["exp_id"] for f in out["failed"]] == ["K1-000001"]
+    assert "looks stale" in out["failed"][0]["reason"]
 
 
 @pytest.mark.parametrize("kwargs", [{}, {"experiment": "program", "all": True},

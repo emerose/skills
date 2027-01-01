@@ -59,6 +59,7 @@ from reportkit._grounding_io import (  # noqa: F401  (re-exported)
     iter_reports,
     load_report,
     report_candidates,
+    stale_reasons,
 )
 from reportkit._ledger import (  # noqa: F401  (re-exported; the read-only ledger primitives)
     SIDECAR_NAME,
