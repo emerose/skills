@@ -16,7 +16,7 @@ build-backend = "hatchling.build"
 name = "regulator"
 version = "0.1.0"
 description = "A libkit-backed library of FDA regulatory documents (guidance, Drugs@FDA, advisory committees, personnel)"
-requires-python = ">=3.12"
+requires-python = ">=3.12,<3.15"
 license = "MIT"
 authors = [{ name = "Sam Quigley", email = "quigley@emerose.com" }]
 dependencies = [

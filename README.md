@@ -242,6 +242,12 @@ which **embeds every document**, so an embedding backend is required. Either set
 `libkit[fancychunk-*]` for local ones. See [`.env.example`](.env.example) for the
 available keys.
 
+The libkit-backed scripts (`bib`, `reg`, `sci`, `res`, and scientist's `claims.py`) declare
+Python 3.12–3.14. `uv` picks or downloads a matching interpreter by itself, even when the
+machine's default is newer. Python 3.15 is held back because libkit requires `chonkie<2`,
+whose compiled core has no 3.15 build; passing `--python 3.15` overrides the bound and the
+install fails while building `chonkie-core`.
+
 ## Install
 
 ### As a Claude Code plugin (recommended)

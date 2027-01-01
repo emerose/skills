@@ -1,6 +1,6 @@
 #!/usr/bin/env -S uv run --quiet --script
 # /// script
-# requires-python = ">=3.12"
+# requires-python = ">=3.12,<3.15"
 # dependencies = ["libkit>=0.6.0", "pypdf>=7.4", "httpx>=0.29", "diskcache>=5.6.4", "platformdirs>=4.16"]
 # ///
 """reg — a libkit-backed library of FDA regulatory documents.
