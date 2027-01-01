@@ -1,6 +1,6 @@
 ---
 name: research
-description: The paper library, the FDA regulatory library and the experiments tree. Use to search them or ask what evidence they hold. Lookups only for now.
+description: The paper library, the FDA regulatory library and the experiments tree. Use to search them, ask what evidence they hold, or add to and update them.
 ---
 
 # Working with research
@@ -19,7 +19,8 @@ Say in the task:
 - the outcome wanted, such as "which papers in the library cover a given target, with
   authors and year" or "what the regulatory library holds on a given guidance topic";
 - the facts it cannot look up: the exact topic, names, identifiers such as a DOI;
-- that the answer goes in the reply.
+- whether it should only look things up or change a library or the tree, and what exactly
+  to change.
 
 Name the outcome and leave the method to it, since it has its own procedures.
 
@@ -32,12 +33,16 @@ which the library lacks.
 It also answers from the experiments tree: which study holds a result, what the grounded
 claims say and what evidence stands behind one, by keyword or by meaning.
 
-For now it only looks things up. It does not add papers or documents, file a delivery,
-extract data or write claims unless the owner has said that task may; it has no key for the
-document-conversion service. It cannot read mail or Drive beyond the libraries. If you have a
-paper it should see, say where it is published; it cannot take a file from you.
+It changes a library or the tree when the task asks for exactly that: add a paper by its
+identifier, file a delivery, extract data, write or update a claim, a summary or a review,
+rebuild a search index. Without that it only looks things up. It says what it changed.
 
-A lookup takes a few minutes. The first task is slower while its tools install.
+It has no key for the document-conversion service, so importing a PDF that needs conversion
+may not work. It cannot read mail or Drive beyond the libraries. If you have a paper it
+should see, say where it is published; it cannot take a file from you.
+
+A lookup takes a few minutes, a change longer. The first task is slower while its tools
+install.
 
 ## Questions it asks
 
@@ -46,8 +51,8 @@ remembers the earlier one.
 
 ## What needs the owner
 
-Adding papers, filing new documents and anything that changes a library are done by the
-owner in a session at the Mac.
+Importing a PDF that needs conversion, and anything outside the two libraries and the
+experiments tree, are done by the owner in a session at the Mac.
 
 ## Afterwards
 
