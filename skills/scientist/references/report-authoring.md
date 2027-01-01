@@ -445,6 +445,12 @@ check the corrected final text. Record the reviewed report hash and any remainin
 These checks are part of the existing finalization reviews below, not an additional review
 cycle. Keep review records and comparison details outside the scientific narrative.
 
+**Flag contradictions in the source text.** If a passage contradicts itself, its table or the
+claim it cites (for example, "4-fold and 15-fold, both below the 10-fold target"), do not carry
+the error into the rewrite and do not silently fix or drop it. Check the cited claim, correct the
+passage from it, and report the correction separately from the style change. If the claim does not
+settle it, leave the passage unresolved and tell the requester.
+
 Rerun the citation/figure audit, regenerate the delivered document and inspect equations,
 units, tables, figure captions and references. When data, analyses and claims are unchanged,
 retain their existing validation records; a wording edit alone does not require repeating
@@ -622,13 +628,23 @@ voice rules ARE the rubric — do not paraphrase them), and have it flag every v
 - **boilerplate**: any sentence that could open any report on any topic; restating what is true of
   every report (that results are grounded/cited).
 - **plumbing in the prose**: claim ids, file names, column names, "joined on…", grounding machinery.
+  The `[claim:]`/`[lit:]`/`[report:]` citation markers themselves are required syntax, not plumbing.
 - **process / diff narration**: "now grounded in…", "newly added", "this revision", "previously we
   assumed" — each report stands on its own.
 - **density**: em-dash/parenthetical pile-ups and robotic list-prose that defeat "crisp, concrete,
   short".
-- **unnecessary difficulty**: undefined technical terms or equation symbols, inconsistent names
-  for the same quantity, heavy noun phrases, formulaic contrasts, and repetitive uncertainty
-  wording. Suggest clearer wording while preserving the conditions and evidence strength.
+- **lost reader**: a technical term or equation symbol the report never defines, two names for the
+  same quantity, or a sentence that a scientist outside the specialty could not restate after one
+  reading. Judge this as that reader, not from your own knowledge of the field.
+- **heavy wording**: heavy noun phrases, formulaic contrasts, and repetitive uncertainty wording.
+  Suggest clearer wording while preserving the conditions and evidence strength.
+
+**Read-back, before looking for violations.** Have the subagent first read only the report and
+write, for each section, its main finding and the main limits on that finding in a few
+sentences, quoting the sentence that states each. It also lists any statement that contradicts
+another statement or number in the report. The author compares the read-back with the cited
+claims. A wrong read-back, a finding with no sentence to quote, or a contradiction is
+**blocking**: fix the passage rather than arguing with the reader.
 
 For an editorial rewrite, also apply *Editing for clarity without changing the science* above.
 A simplification that changes scientific meaning is a blocking §3 finding, even when it reads
@@ -636,7 +652,8 @@ more smoothly. Necessary caveats and precise technical terms are not voice defec
 
 It must return, per finding: the line, the offending text, which rule it breaks, and a concrete
 rewrite. **Blocking** (fix before final): any structural LLM-tell, announcing/throat-clearing
-sentence, hype, or process-narration. **Advisory**: density/word-choice nitpicks. Empty blocking
-list — judged by the fresh-context reviewer, not the author — is the bar. (A correct fix rewrites the
+sentence, hype, process-narration, lost-reader finding, or read-back failure. **Advisory**:
+density, heavy wording (including formulaic contrasts) and word-choice nitpicks. Empty blocking list
+— judged by the fresh-context reviewer, not the author — is the bar. (A correct fix rewrites the
 prose, not just deletes the flagged words: replacing "Correction 1/2/3" headings means letting the
 argument flow as peer prose, not renaming the scaffold.)
