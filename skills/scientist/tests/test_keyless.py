@@ -11,7 +11,7 @@ pytest.importorskip("libkit")
 
 from libkit import Library  # noqa: E402
 
-from scientist.store import cli  # noqa: E402
+from scientist.store import _cli_common, cli  # noqa: E402
 from scientist.store._cli_common import _load_dotenv  # noqa: E402
 from scientist.store._store import Store  # noqa: E402
 from test_readonly import _cfg  # noqa: E402
@@ -35,6 +35,9 @@ def keyless(monkeypatch, tmp_path):
     monkeypatch.setattr(os, "environ",
                         {k: v for k, v in os.environ.items() if k not in drop})
     monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path))
+    # _load_dotenv also walks the parents of its own file, which reaches a real
+    # ~/.env when the checkout lives under the home folder. Point it at tmp_path.
+    monkeypatch.setattr(_cli_common, "__file__", str(tmp_path / "_cli_common.py"))
     monkeypatch.chdir(tmp_path)
     return tmp_path
 
@@ -66,6 +69,19 @@ def test_query_falls_back_to_full_text_and_says_so(keyless, capsys):
 def test_writes_still_require_the_key(keyless):
     with pytest.raises(RuntimeError, match="DEEPINFRA_API_KEY"):
         Store.open(keyless)
+
+
+def test_init_without_a_key_is_a_one_line_error_not_a_traceback(keyless, capsys):
+    fresh = keyless / "fresh-tree"
+    fresh.mkdir()
+    with pytest.raises(SystemExit) as exc:
+        _sci(fresh, "init")
+    assert exc.value.code not in (0, None)
+    out, err = capsys.readouterr()
+    assert "DEEPINFRA_API_KEY" in err
+    assert "work without one" in err
+    assert "Traceback" not in err
+    assert not (fresh / ".scientist" / "catalog.duckdb").exists()
 
 
 def test_secret_file_supplies_the_key(keyless):

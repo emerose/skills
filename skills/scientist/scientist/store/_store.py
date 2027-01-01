@@ -121,7 +121,16 @@ class Store:
                     raise
                 except (RuntimeError, ValueError) as e:
                     if not read_only:
-                        raise
+                        # A write (init, index, ...) needs an embedder. Say what is
+                        # missing in one line rather than a traceback.
+                        raise EmbedderConfigError(
+                            f"no embedding backend for a write to {home}: {e}\n"
+                            "Set DEEPINFRA_API_KEY (in the environment or a .env file) "
+                            "for the default remote backend, or choose another with "
+                            "SCIENTIST_EMBEDDING / SCIENTIST_EMBED_MODEL. Commands that "
+                            "only read an existing store (list, search, show, and query "
+                            "with its keyword fallback) work without one."
+                        ) from e
                     # No usable backend: a read degrades to full-text.
                     reason = str(e)
                     lib = Library.open_reader(db_path)
