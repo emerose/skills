@@ -321,7 +321,7 @@ editable install:
 uv run skills/scientist/scripts/sci.py extract "K1-000000 - Potency"   # raw → tidy data/
 uv run skills/scientist/scripts/sci.py query "dose-dependent gait effect"   # semantic search
 uv run skills/scientist/scripts/sci.py trace "K1-000000 - Potency"     # claim → … → raw
-uv run --with-editable skills/scientist pytest "K1-000000 - Potency/analysis/claims" --grounding-out "K1-000000 - Potency/analysis"
+uv run skills/scientist/scripts/claims.py "K1-000000 - Potency/analysis/claims" --grounding-out "K1-000000 - Potency/analysis"
 ```
 
 ## Layout

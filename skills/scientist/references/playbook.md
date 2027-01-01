@@ -12,9 +12,9 @@ staged files, and pushing off the Drive hits "mmap timed out". `raw/` is tracked
 a unit needs nothing from the Drive: provision an isolated, off-Drive worktree instead.
 
 ```
-# no persistent install needed — run everything via uv with the package on the path:
-#   uv run --with-editable skills/scientist[reports] pytest <exp>/analysis/claims --grounding-out <exp>/analysis
-# (the [reports] extra pulls the doc() readers: pdfplumber / python-docx / python-pptx)
+# no persistent install needed — claims.py runs pytest with the package on the path:
+#   uv run skills/scientist/scripts/claims.py <exp>/analysis/claims --grounding-out <exp>/analysis
+# (its header includes the doc() readers: pdfplumber / python-docx / python-pptx)
 
 # provision a per-unit worktree off a local clone of origin/main, and point
 # SCIENTIST_HOME at it (clones ~1GB the first time, then each unit is ~instant):
