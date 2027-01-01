@@ -57,6 +57,8 @@ file + metadata. Four document *kinds*, distinguished by the `kind` metadata key
 Writing (`init`, `index`, `reindex`, `intake`, `review`, …) embeds, so it needs an embedding
 backend. Listing and full-text reads (`list`, `show`, `search`, `check`, …) need none. `query` is
 semantic when a backend is available and otherwise warns and falls back to full-text search.
+A write without one (`init`, `index`, `reindex`, `index-claims`, …) exits 1 with a one-line
+message naming the missing key; it creates no catalog.
 Keys go in the environment, `$ASSISTANT_SECRETS_DIR` files (e.g. `deepinfra-api-key`) or
 `~/.env`, taking precedence in that order:
 - **`DEEPINFRA_API_KEY`** (default) — remote embeddings (Qwen3-Embedding-0.6B, dim 1024), no local
