@@ -17,7 +17,7 @@ dependencies = [
     "pyyaml>=6.0.5",
     # bibliographer's store reads route through libkit; >=0.5.0 for the FTS-only / no-embedder
     # read path (Library.open_reader) the keyless literature reads use — see research/literature.py.
-    "libkit>=0.5.0",
+    "libkit>=0.6.0",
     "platformdirs>=4.16",
     # The claim-grounding core (capture, quote matching, the pytest plugin). research's grounding
     # layer (paper/source/converge/metric) is built on it; the companion plugin (research.plugin)

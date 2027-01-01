@@ -20,7 +20,7 @@ requires-python = ">=3.12"
 license = "MIT"
 authors = [{ name = "Sam Quigley", email = "quigley@emerose.com" }]
 dependencies = [
-    "libkit>=0.5.0",
+    "libkit>=0.6.0",
     "pypdf>=7.4",
     "httpx>=0.29",
     "diskcache>=5.6.4",
