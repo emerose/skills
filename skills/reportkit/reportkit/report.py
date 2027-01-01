@@ -347,7 +347,7 @@ def stale_grounding_warnings(home: Path) -> list[dict[str, Any]]:
     ``sci report`` / ``sci litreview`` read the *recorded* grounding report (they never re-run the
     claims suite), so an edited ``claims/test_*.py`` that was never re-run leaves the audit looking
     at stale verdicts/strengths. This compares each experiment's grounding
-    report against the newest ``claims/test_*.py`` beside it; a newer module yields a non-blocking
+    report against the newest claim module (``claims/`` or ``analysis/claims/``); a newer module yields a non-blocking
     warning ``{report, modules, detail}`` telling the caller to re-run ``pytest --grounding-out``.
     Warn, never block — the mtime heuristic can false-positive (a no-op edit), so it nudges."""
     out: list[dict[str, Any]] = []
@@ -356,11 +356,10 @@ def stale_grounding_warnings(home: Path) -> list[dict[str, Any]]:
             gmtime = report_path.stat().st_mtime
         except OSError:
             continue
-        claims_dir = exp_dir / "claims"
-        if not claims_dir.is_dir():
-            continue
         newer: list[Path] = []
-        for py in sorted(claims_dir.glob("test_*.py")):
+        # program/claims/ at program level, <exp>/analysis/claims/ per experiment
+        modules = [*exp_dir.glob("claims/test_*.py"), *exp_dir.glob("analysis/claims/test_*.py")]
+        for py in sorted(modules):
             try:
                 if py.stat().st_mtime > gmtime:
                     newer.append(py)
