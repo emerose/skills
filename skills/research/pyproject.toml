@@ -7,7 +7,7 @@ name = "research"
 version = "0.1.0"
 description = "research — the literature layer: literature reviews, paper-claims, and bibliometric claims (split out of scientist)"
 # libkit (the bibliographer read path) requires >=3.12, matching scripts/res.py's PEP723 header.
-requires-python = ">=3.12"
+requires-python = ">=3.12,<3.15"
 # Deliberately small. research is the literature layer: it reads the bibliographer library
 # (libkit, keyless/offline FTS path), parses YAML front matter / sidecars (PyYAML), and grounds
 # claims via the pytest-grounding core. The generic report engine (reportkit) and the paper
