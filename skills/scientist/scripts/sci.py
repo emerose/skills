@@ -7,9 +7,7 @@
 #   "xlrd>=2.0.2",
 #   "python-docx>=1.2",
 #   "pdfplumber>=0.11.11",
-#   "libkit>=0.5.0",
-#   "chonkie>=1.0,<2",  # libkit 0.5 imports a name chonkie 2 removed
-#   "duckdb>=1.0,<2",  # libkit 0.5 text search fails to bind on duckdb 2
+#   "libkit>=0.6.0",
 #   "platformdirs>=4.16",
 #   "pytest-grounding>=0.0.4",
 # ]
