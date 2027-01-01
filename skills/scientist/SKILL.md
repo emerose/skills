@@ -59,6 +59,12 @@ Each phase's detail lives in `references/` and is loaded only when you need it. 
 `data/` naming convention + assay vocabulary: [references/naming.md](references/naming.md).
 Private CRO vocabulary (your real vendor names): [references/vocab.example.yml](references/vocab.example.yml).
 
+**Report default: plain, precise English.** State the finding directly, use familiar words,
+and explain necessary technical terms and equation symbols where they first matter. Preserve
+quantities, units, evidence grades, source scope and caveats. Substantive prose edits follow the
+meaning-preservation and fresh-context voice reviews in
+[report-authoring.md](references/report-authoring.md#editing-for-clarity-without-changing-the-science).
+
 ## Core invariants (true across every phase)
 
 - **Durable truth in git, derived layer in libkit.** The `experiment.yml` provenance, the
