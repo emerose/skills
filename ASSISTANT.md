@@ -37,9 +37,9 @@ It changes a library or the tree when the task asks for exactly that: add a pape
 identifier, file a delivery, extract data, write or update a claim, a summary or a review,
 rebuild a search index. Without that it only looks things up. It says what it changed.
 
-It has no key for the document-conversion service, so importing a PDF that needs conversion
-may not work. It cannot read mail or Drive beyond the libraries. If you have a paper it
-should see, say where it is published; it cannot take a file from you.
+It can import a PDF, including a scanned one that needs conversion. It cannot read mail or
+Drive beyond the libraries. If you have a paper it should see, say where it is published; it
+cannot take a file from you.
 
 A lookup takes a few minutes, a change longer. The first task is slower while its tools
 install.
@@ -51,8 +51,8 @@ remembers the earlier one.
 
 ## What needs the owner
 
-Importing a PDF that needs conversion, and anything outside the two libraries and the
-experiments tree, are done by the owner in a session at the Mac.
+Anything outside the two libraries and the experiments tree is done by the owner in a
+session at the Mac.
 
 ## Afterwards
 
