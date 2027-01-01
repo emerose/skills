@@ -4,8 +4,7 @@ Guards the ergonomics fix in ``scientist.grounding._bib_home``: a claim run unde
 never sources a shell profile, so when BIBLIOGRAPHER_HOME is unset the resolver falls back
 to loading ~/.env (or a repo/cwd .env) before erroring. An already-set value always wins.
 
-Run: ``uv run --with pytest --with pandas --with pyyaml \
-        pytest skills/scientist/tests/test_bib_home_grounding.py -q``.
+Run: see ``conftest.py``.
 """
 from __future__ import annotations
 

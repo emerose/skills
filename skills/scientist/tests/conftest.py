@@ -2,7 +2,8 @@
 
 Run the suite with uv (it pulls test-time deps without a virtualenv):
 
-    uv run --with pytest pytest skills/scientist/tests/ -q
+    uv run --with-requirements skills/scientist/scripts/sci.py \
+        --with-editable skills/scientist --with pytest pytest skills/scientist/tests/ -q
 
 A sibling editable install (e.g. a stale ``scientist`` in another ``.venv``) can
 register a MetaPathFinder that shadows this tree's ``scientist`` package regardless

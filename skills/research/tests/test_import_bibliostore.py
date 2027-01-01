@@ -6,8 +6,7 @@ test pins the parent-walk that finds it, hermetically: a fake skill tree is buil
 ``tmp_path`` and ``literature.__file__`` is pointed at a fake ``literature.py`` inside it, so the
 walk resolves the fake sibling rather than the real repo checkout. No DuckDB / libkit is touched.
 
-Run: ``uv run --with-editable skills/research pytest
-skills/research/tests/test_import_bibliostore.py -q``.
+Run: see ``conftest.py``.
 """
 from __future__ import annotations
 

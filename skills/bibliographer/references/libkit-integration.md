@@ -122,7 +122,7 @@ Use an **in-memory orchestrator** connection with VSS loaded, attach the old fil
 read-only and a fresh destination, `COPY FROM DATABASE`, detach:
 
 ```python
-import duckdb                                 # libkit's pinned duckdb (1.5.4) — storage compat
+import duckdb                                 # the duckdb libkit runs on — storage compat
 con = duckdb.connect()                        # in-memory orchestrator
 con.execute("INSTALL vss; LOAD vss;")         # WITHOUT this the COPY fails: unknown index type 'HNSW'
 con.execute("SET hnsw_enable_experimental_persistence=true;")

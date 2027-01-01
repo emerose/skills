@@ -4,8 +4,7 @@ Guards the ergonomics fix in ``scientist.experiments.root``: running from inside
 repo should "just work" without exporting SCIENTIST_HOME, but an explicit env var must
 always take precedence and an unmarked tree must still give the clear error.
 
-Run: ``uv run --with pytest --with pandas --with pyyaml \
-        pytest skills/scientist/tests/test_home_resolution.py -q``.
+Run: see ``conftest.py``.
 """
 from __future__ import annotations
 

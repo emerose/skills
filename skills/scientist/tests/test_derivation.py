@@ -7,7 +7,7 @@ an *unresolved* repo root. When the data-repo root is reached through a symlink 
 machine's real filesystem layout instead of staying repo-relative. The fix resolves both
 sides; this test reproduces the symlink and asserts every recorded input is repo-relative.
 
-Run: ``uv run --with pytest --with pandas --with pyyaml pytest skills/scientist/tests/test_derivation.py -q``.
+Run: see ``conftest.py``.
 """
 from __future__ import annotations
 

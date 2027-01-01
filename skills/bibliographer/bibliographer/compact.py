@@ -45,7 +45,7 @@ file read-only and a fresh destination, then ``COPY FROM DATABASE``::
     con.execute("COPY FROM DATABASE src TO dst")
     con.execute("DETACH src"); con.execute("DETACH dst")
 
-We use libkit's pinned ``duckdb`` (1.5.4) for storage compatibility — it is the
+We use the ``duckdb`` that libkit runs on, for storage compatibility — it is the
 version libkit links, so the bytes it writes are exactly what libkit will read.
 
 Safety
