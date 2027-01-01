@@ -171,8 +171,11 @@ def register(sub: argparse._SubParsersAction) -> None:
     sp.add_argument("experiment", nargs="?", help="exp_id, experiment folder, or `program`")
     sp.add_argument("--all", action="store_true",
                     help="every experiment plus program/ (default report locations only)")
-    sp.add_argument("--report", help="grounding_report.json to index "
-                    "(default <exp>/analysis/grounding_report.json then <exp>/grounding_report.json)")
+    sp.add_argument("--report", help="grounding_report.json to index (default "
+                    "<exp>/analysis/, then <exp>/, then <exp>/analysis/claims/)")
+    sp.add_argument("--allow-stale", action="store_true",
+                    help="index a report even if it looks older than the claims beside it "
+                         "(default: refuse and exit 1)")
     sp = add("list", "list experiments (default), files, entities, claims, or reports")
     sp.add_argument("--kind",
                     choices=["experiment", "file", "entity", "claim", "report"],

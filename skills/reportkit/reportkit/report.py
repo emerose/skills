@@ -60,6 +60,7 @@ from ._grounding_io import (  # canonical locate+load; GROUNDING_REPORT_NAME re-
     GROUNDING_REPORT_NAME,
     claims_of,
     iter_reports,
+    newer_claim_modules,
     load_report,
 )
 
@@ -352,19 +353,8 @@ def stale_grounding_warnings(home: Path) -> list[dict[str, Any]]:
     Warn, never block — the mtime heuristic can false-positive (a no-op edit), so it nudges."""
     out: list[dict[str, Any]] = []
     for exp_dir, report_path in iter_reports(home):
-        try:
-            gmtime = report_path.stat().st_mtime
-        except OSError:
-            continue
-        newer: list[Path] = []
         # program/claims/ at program level, <exp>/analysis/claims/ per experiment
-        modules = [*exp_dir.glob("claims/test_*.py"), *exp_dir.glob("analysis/claims/test_*.py")]
-        for py in sorted(modules):
-            try:
-                if py.stat().st_mtime > gmtime:
-                    newer.append(py)
-            except OSError:
-                continue
+        newer = newer_claim_modules(exp_dir, report_path)
         if newer:
             out.append({
                 "kind": "stale-grounding",
