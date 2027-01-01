@@ -174,6 +174,10 @@ are in [references/commands.md](references/commands.md).
   collection): a zero prints its findings to stderr — read them — and establishing real
   absence takes the three steps in
   [commands](references/commands.md#establishing-that-a-paper-is-not-in-the-library).
+- **`bib text` without `--all` is an excerpt.** When more text remains, stdout ends
+  with a `[…truncated: …]` line and stderr carries a note; don't conclude from an
+  excerpt that a paper was only partly ingested, and don't discard stderr
+  (`2>/dev/null`), which is also where a citation-only stub is flagged.
 - **Library location is a real trade-off.** A library inside a cloud-synced folder
   (Google Drive, etc.) is browsable everywhere, but **moving hundreds of files
   into it triggers a heavy one-time cascade** — the cloud client re-syncs every
