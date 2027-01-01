@@ -74,8 +74,10 @@ Private CRO vocabulary (your real vendor names): [references/vocab.example.yml](
 - **Claims are pytest tests.** `statement(...)` = the proposition (ideally computed from the data) ·
   docstring = reviewer notes · node id = the stable id · markers =
   strength/kind/caveats · `assert` = the grounding/drift check. Running the claims captures
-  provenance automatically **and indexes each claim into libkit as searchable, grounded evidence**
-  (carrying its outcome + strength, so a contradicted or weak claim is never surfaced as fact).
+  provenance automatically into `grounding_report.json`; **`sci index-claims --all`** (or `<exp>` /
+  `program`) then indexes each claim into libkit as searchable, grounded evidence (carrying its
+  outcome + strength, so a contradicted or weak claim is never surfaced as fact). **To find claims,
+  query with `--kind claim`** — unfiltered queries rank them against file text and may show none.
 - **Don't trust a filename for what a file contains** — verify against indexed content.
 
 ## Running the tool

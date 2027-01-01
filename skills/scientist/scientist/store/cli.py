@@ -166,8 +166,11 @@ def register(sub: argparse._SubParsersAction) -> None:
     sp = add("index", "index one experiment folder (by exp_id or path)")
     sp.add_argument("experiment")
     add("reindex", "index every experiment folder under the data folder")
-    sp = add("index-claims", "index grounded claims from an experiment's grounding_report.json")
-    sp.add_argument("experiment")
+    sp = add("index-claims", "index grounded claims from grounding_report.json "
+             "(one experiment, `program`, or --all)")
+    sp.add_argument("experiment", nargs="?", help="exp_id, experiment folder, or `program`")
+    sp.add_argument("--all", action="store_true",
+                    help="every experiment plus program/ (default report locations only)")
     sp.add_argument("--report", help="grounding_report.json to index "
                     "(default <exp>/analysis/grounding_report.json then <exp>/grounding_report.json)")
     sp = add("list", "list experiments (default), files, entities, claims, or reports")
@@ -184,7 +187,9 @@ def register(sub: argparse._SubParsersAction) -> None:
     sp.add_argument("--limit", type=int, default=8)
     sp.add_argument("--kind",
                     choices=["experiment", "file", "entity", "claim", "report"],
-                    default=None)
+                    default=None,
+                    help="limit to one kind; use --kind claim to find claims, which file "
+                    "text can otherwise crowd out")
     sp = add("file", "show one file record (by relative path)")
     sp.add_argument("path")
     sp = add("read", "dump a tabular file (csv/tsv/xlsx) to stdout")

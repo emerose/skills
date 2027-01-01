@@ -94,7 +94,7 @@ def test_pos_ctrl_below_criterion(k1_000000):
 - **Bypass guard:** during a claim run, patch `open`/`pandas.read_csv` so untracked source
   reads fail (or are captured) — guarantees the captured input set is complete.
 - **Reconcile lint:** if a claim also declares inputs (fixtures), warn when declared ≠ captured.
-- **Audit/report:** `uv run --with-editable skills/scientist pytest <exp>/analysis/claims` → a grounding report per claim
+- **Audit/report:** `uv run --with-editable skills/scientist pytest <exp>/analysis/claims --grounding-out <exp>/analysis` → a grounding report per claim
   `{id, statement, pass/fail/xfail/skip, evidence, inputs+shas, strength, caveats}`, with a
   markdown/JSON export.
 - **Drift:** compare a claim's captured input shas to the shas at the commit where its
