@@ -49,7 +49,9 @@ dependencies = [
 reports = ["pdfplumber>=0.11.11", "python-docx>=1.2", "python-pptx>=1.0.2"]
 
 # Auto-load the grounding plugin: a bare `pytest <exp>/analysis/claims` works once
-# the package is on the path (e.g. `uv run --with-editable skills/scientist pytest …`).
+# the package is installed (e.g. `uv run --with-editable skills/scientist pytest …`).
+# scripts/claims.py runs the same suite without an install and loads the plugin with -p;
+# keep its PEP 723 header in step with `dependencies` above (a test checks this).
 [project.entry-points.pytest11]
 scientist = "scientist.grounding.plugin"
 

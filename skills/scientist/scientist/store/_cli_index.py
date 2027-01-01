@@ -164,7 +164,7 @@ def _load_grounding_report(exp_dir: Path, override: str | None) -> tuple[Path, l
         looked = ", ".join(str(p) for p in candidates)
         claims_dir = exp_dir / ("claims" if exp_dir.name == PROGRAM else "analysis/claims")
         die(f"no grounding report found (looked: {looked}). Run the claims first, e.g.\n"
-            f"  uv run --with-editable skills/scientist pytest "
+            f"  uv run skills/scientist/scripts/claims.py "
             f"\"{claims_dir}\" --grounding-out \"{exp_dir / 'analysis'}\"")
     try:
         data = provenance.load_report(report_path)

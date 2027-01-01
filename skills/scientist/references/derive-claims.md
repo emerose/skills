@@ -6,9 +6,8 @@ that justifies it, re-runnable for audit, with non-binary support (strength) and
 temporal history. Closes the pipeline `raw → data → analysis → claims`.
 
 > The machinery lives in the `scientist` package as the top-level `grounding` + `experiments`
-> packages plus the pytest plugin (auto-loaded via the `pytest11` entry point). Run claims
-> zero-install with
-> `uv run --with-editable skills/scientist pytest <exp>/analysis/claims --grounding-out <exp>/analysis`.
+> packages plus the pytest plugin. Run claims zero-install with
+> `uv run skills/scientist/scripts/claims.py <exp>/analysis/claims --grounding-out <exp>/analysis`.
 > Full design: [SPEC.md](../SPEC.md). Step-by-step authoring: [references/playbook.md](playbook.md).
 
 ## Two packages (the generic machinery)
@@ -150,14 +149,21 @@ not from here. This section of scientist is about its own **data-grounded** `[cl
 
 ## Run it
 
-Claims auto-load the plugin via the `pytest11` entry point; run them zero-install with
-`uv run --with-editable skills/scientist` (no persistent install):
+Run claims zero-install with `scripts/claims.py`. It passes every argument to pytest, carries the
+pinned pandas / numpy / scipy / matplotlib runtime in its header, and puts the package on the path
+instead of installing it, so it writes nothing into the skills folder and works where that folder is
+read-only (a sandboxed agent). If the sibling `research` skill is present its plugin is loaded too,
+so `program/claims` with `[lit:]` claims runs in the same session:
 
 ```
-uv run --with-editable skills/scientist pytest "<exp>/analysis/claims" --grounding-out "<exp>/analysis"   # one experiment
-uv run --with-editable skills/scientist pytest program/claims --grounding-out program/analysis           # program-level claims
-uv run --with-editable skills/scientist pytest <exp1>/analysis/claims <exp2>/... --grounding-out DIR   # combined
+uv run skills/scientist/scripts/claims.py "<exp>/analysis/claims" --grounding-out "<exp>/analysis"   # one experiment
+uv run skills/scientist/scripts/claims.py program/claims --grounding-out program/analysis           # program-level claims
+uv run skills/scientist/scripts/claims.py <exp1>/analysis/claims <exp2>/... --grounding-out DIR   # combined
 ```
+
+Where the skills folder is writable, `uv run --with-editable skills/scientist pytest …` is the
+same run with the package installed (the plugin then loads through its `pytest11` entry point); it
+builds `scientist.egg-info` in the checkout, which is why it fails on a read-only one.
 
 Program-wide rollup: `SCIENTIST_HOME=… uv run --with-editable skills/scientist python skills/scientist/scripts/rollup.py`.
 
@@ -172,7 +178,7 @@ The grounding report is the source for indexing claims into libkit as searchable
 Run the claims, then index them:
 
 ```bash
-uv run --with-editable skills/scientist pytest "<exp>/analysis/claims" --grounding-out "<exp>/analysis"
+uv run skills/scientist/scripts/claims.py "<exp>/analysis/claims" --grounding-out "<exp>/analysis"
 sci index-claims "<exp>"      # index one experiment's claims into the store
 sci index-claims program      # the program-level claims (program/analysis/grounding_report.json)
 sci index-claims --all        # every experiment plus program/
