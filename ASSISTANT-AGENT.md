@@ -6,8 +6,8 @@ Read `AGENTS.md` and the skill you need under `skills/<name>/SKILL.md` before ac
 
 Run the scripts with `uv run`, as each SKILL.md says, with no dependency overrides.
 
-The embedding service's key reaches the tools by itself: they read it from the secret
-file the domain is given. Pass no key on the command line. Never print a key, write one to a
+The keys for the embedding service and the document-conversion service reach the tools by
+themselves: they read each from the secret file the domain is given. Pass no key on the command line. Never print a key, write one to a
 file, or put one in an answer.
 
 ## Changing a library
