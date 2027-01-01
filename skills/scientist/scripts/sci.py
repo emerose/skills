@@ -2,16 +2,16 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = [
-#   "openpyxl>=3.1",
-#   "pyyaml>=6.0",
-#   "xlrd>=2.0",
-#   "python-docx>=1.1",
-#   "pdfplumber>=0.11",
+#   "openpyxl>=3.1.5",
+#   "pyyaml>=6.0.5",
+#   "xlrd>=2.0.2",
+#   "python-docx>=1.2",
+#   "pdfplumber>=0.11.11",
 #   "libkit>=0.5.0",
 #   "chonkie>=1.0,<2",  # libkit 0.5 imports a name chonkie 2 removed
 #   "duckdb>=1.0,<2",  # libkit 0.5 text search fails to bind on duckdb 2
-#   "platformdirs>=4.0",
-#   "pytest-grounding>=0.0.3",
+#   "platformdirs>=4.16",
+#   "pytest-grounding>=0.0.4",
 # ]
 # ///
 """scientist CLI — zero-install entry point for the whole skill.

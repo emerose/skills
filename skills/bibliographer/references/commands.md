@@ -155,7 +155,7 @@ bib text shao2021antisense               # a bounded excerpt of the stored text 
 bib text shao2021antisense --offset 8000 # page to a later window (each ~4000 chars by default)
 bib text shao2021antisense --chars 1000  # a smaller window from --offset
 bib text shao2021antisense --all         # the ENTIRE stored text (opt-in; ~20k tokens for a full paper)
-bib text shao2021antisense --all | grep -in "knockdown"   # locate a phrase (note goes to stderr)
+bib text shao2021antisense --all | grep -in "knockdown"   # locate a phrase in the whole text (no marker)
 ```
 
 ### `bib search` is a substring matcher — feed it ONE word
@@ -259,7 +259,14 @@ excerpt is only the opening of a longer body, the **stderr** note says so loudly
 `FULL TEXT is stored (44,069 chars …) — showing first 4,000 of 44,069 chars; 40,069
 not shown — use --all …` — so an excerpt is never mistaken for "abstract only".
 `--offset`/`--chars` page through it; `--all` prints the whole text (the clean-pipe
-path, e.g. `bib text K --all | grep`) and prints no truncation notice. `--json`
+path, e.g. `bib text K --all | grep`) and prints no truncation notice.
+
+When text remains past the window, **stdout ends with a marker line** as well:
+`[…truncated: showing chars 1–4000 of 44069 (~11k tokens). Use --all for full text,
+or --offset 4000 to continue.]` The marker is not part of the paper's text, so never
+quote it. A window that reaches the end adds no marker. Don't `2>/dev/null` this
+command: the stderr note also says when a record is a citation-only stub. `--json`
+(no marker; `text` is the paper's text only)
 returns the window plus `total` / `shown` / `remaining` / `truncated` (and the
 back-compat `content_total` / `content_chars`). A citation-only **stub** has no full
 body — `bib text` prints its metadata + abstract and flags (`no full text ingested`)

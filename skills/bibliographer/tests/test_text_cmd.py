@@ -104,8 +104,14 @@ def test_text_default_is_a_bounded_excerpt(store, tmp_path, capsys):
     # Default returns a bounded excerpt: the head marker is in it, the tail is not.
     assert _MARKER in out.out
     assert _TAIL_MARKER not in out.out
-    assert len(out.out.rstrip("\n")) == bib._DEFAULT_TEXT_CHARS
-    # Size note goes to stderr (so a pipe stays pure) and loudly flags that the FULL
+    excerpt, marker = out.out.rstrip("\n").rsplit("\n", 1)
+    assert excerpt == _BODY[: bib._DEFAULT_TEXT_CHARS]
+    # A stdout-only reader can tell this is partial, and how to get the rest.
+    assert marker.startswith(
+        f"[…truncated: showing chars 1–{bib._DEFAULT_TEXT_CHARS} of {len(_BODY)} ")
+    assert f"--offset {bib._DEFAULT_TEXT_CHARS} to continue" in marker
+    assert "--all" in marker
+    # The size note still goes to stderr and loudly flags that the FULL
     # text is stored and more remains — so an excerpt never reads as "abstract only".
     assert "FULL TEXT is stored" in out.err
     assert f"{len(_BODY):,}" in out.err            # reports the true total (with thousands sep)
@@ -145,9 +151,29 @@ def test_text_offset_and_chars_window(store, tmp_path, capsys):
 
     go()
     out = capsys.readouterr()
-    body = out.out.rstrip("\n")
+    body, marker = out.out.rstrip("\n").rsplit("\n", 1)
     assert body == _BODY[2:22]
+    assert f"showing chars 3–22 of {len(_BODY)} " in marker
+    assert "--offset 22 to continue" in marker
     assert f"chars 3–22 of {len(_BODY):,}" in out.err  # 1-based span in the note
+
+
+def test_text_window_reaching_the_end_has_no_marker(store, tmp_path, capsys):
+    async def main():
+        md = tmp_path / "paper.md"
+        md.write_text(_BODY)
+        r = await store.add({"title": "ASO Knockdown Study", "year": 2021,
+                             "doi": "10.9/asoend"}, file_path=md)
+        ck = r["record"]["citekey"]
+        await bib.cmd_text(_args(ck, offset=len(_BODY) - 30), store)
+        last_page = capsys.readouterr().out
+        await bib.cmd_text(_args(ck, all=True, json=True), store)
+        return last_page, capsys.readouterr().out
+
+    import json as _json
+    last_page, payload = asyncio.run(main())
+    assert last_page == _BODY[-30:] + "\n"
+    assert _json.loads(payload)["truncated"] is False
 
 
 def test_text_json_reports_total(store, tmp_path, capsys):
@@ -191,6 +217,7 @@ def test_text_stub_falls_back_to_abstract(store, capsys):
     go()
     out = capsys.readouterr()
     assert "Only an abstract is stored here." in out.out
+    assert "truncated" not in out.out           # nothing was cut off
     assert "citation-only stub" in out.err
     assert "no full text ingested" in out.err   # distinguishes stub from a truncated excerpt
     assert "--all" not in out.err               # the whole (short) abstract already shown

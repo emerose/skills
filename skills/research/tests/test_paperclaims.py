@@ -3,9 +3,7 @@
 Exercises the per-paper JSONL store + its offline checks and the ``[lit:]`` resolution to a
 stored paper-claim, with NO bibliographer library: the store is plain files, and ``verify``'s
 paper-text read is injected as a fake loader (mirroring how the literature tests seed
-``_PAPER_CACHE``). Run::
-
-    uv run --with-editable skills/scientist pytest skills/scientist/tests/test_paperclaims.py -q
+``_PAPER_CACHE``). Run: see ``conftest.py``.
 """
 from __future__ import annotations
 

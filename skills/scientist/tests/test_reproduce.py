@@ -12,7 +12,7 @@ Each test builds a tiny synthetic experiment with a real ``derive.py`` (mirrorin
 ``test_derivation.py``), records a baseline by running the derivation once normally, then
 audits it with :func:`provenance.reproduce.reproduce`.
 
-Run: ``uv run --with pytest --with pandas --with pyyaml pytest skills/scientist/tests/test_reproduce.py -q``.
+Run: see ``conftest.py``.
 """
 from __future__ import annotations
 

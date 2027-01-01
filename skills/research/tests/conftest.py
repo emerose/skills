@@ -2,7 +2,8 @@
 
 Run the suite with uv (it pulls test-time deps without a virtualenv):
 
-    uv run --with pytest pytest skills/research/tests/ -q
+    uv run --with-requirements skills/research/scripts/res.py --with-editable skills/research \
+        --with-editable skills/scientist --with pytest pytest skills/research/tests/ -q
 
 A sibling editable install (e.g. a stale ``research`` in another ``.venv``) can register a
 MetaPathFinder that shadows this tree's ``research`` package regardless of ``sys.path`` order. To

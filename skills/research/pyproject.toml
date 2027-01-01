@@ -14,16 +14,16 @@ requires-python = ">=3.12"
 # library (bibliographer) are reached via sys.path, supplied by the surrounding environment — so
 # they are NOT pip deps here; this env only needs what research imports directly.
 dependencies = [
-    "pyyaml>=6.0",
+    "pyyaml>=6.0.5",
     # bibliographer's store reads route through libkit; >=0.5.0 for the FTS-only / no-embedder
     # read path (Library.open_reader) the keyless literature reads use — see research/literature.py.
     "libkit>=0.5.0",
-    "platformdirs>=4.0",
+    "platformdirs>=4.16",
     # The claim-grounding core (capture, quote matching, the pytest plugin). research's grounding
     # layer (paper/source/converge/metric) is built on it; the companion plugin (research.plugin)
     # coexists with the grounding plugin (which owns --grounding-out + the report) and scientist's.
-    "pytest>=8.0",
-    "pytest-grounding>=0.0.3",
+    "pytest>=9.2",
+    "pytest-grounding>=0.0.4",
 ]
 
 # Auto-load research's companion plugin: it loads the literature support-verdict cache so a

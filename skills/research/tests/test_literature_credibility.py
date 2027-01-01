@@ -4,8 +4,7 @@ These exercise the grounding layer without a real bibliographer library by seedi
 the per-process ``_PAPER_CACHE`` with a ``PaperRef`` directly, so no DuckDB / libkit
 is touched. The pure ``_credibility_from_rec`` mapping is tested on synthetic records.
 
-Run: ``uv run --with-editable skills/scientist pytest
-skills/scientist/tests/test_literature_credibility.py -q``.
+Run: see ``conftest.py``.
 """
 from __future__ import annotations
 

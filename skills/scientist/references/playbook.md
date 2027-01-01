@@ -13,7 +13,7 @@ a unit needs nothing from the Drive: provision an isolated, off-Drive worktree i
 
 ```
 # no persistent install needed — run everything via uv with the package on the path:
-#   uv run --with-editable skills/scientist[reports] pytest <exp>/analysis/claims
+#   uv run --with-editable skills/scientist[reports] pytest <exp>/analysis/claims --grounding-out <exp>/analysis
 # (the [reports] extra pulls the doc() readers: pdfplumber / python-docx / python-pptx)
 
 # provision a per-unit worktree off a local clone of origin/main, and point
@@ -73,7 +73,7 @@ Smoke test: `python -c "from scientist.experiments import k1_000000 as k; print(
   experiment's file is named `derive`, so they collide in `sys.modules` when run together).
 - Cross-experiment claims import another study directly:
   `from scientist.experiments import k1_000000; other = k1_000000` (reads captured, sha-pinned).
-- `pytest "<exp>/analysis/claims"` → check the grounding report renders and there are no
+- `pytest "<exp>/analysis/claims" --grounding-out "<exp>/analysis"` → check the grounding report renders and there are no
   bypass-guard advisories (untracked reads). Each claim records its proposition with
   `statement(...)`; a claim with none is flagged advisory.
 

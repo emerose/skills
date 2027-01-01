@@ -174,6 +174,10 @@ are in [references/commands.md](references/commands.md).
   collection): a zero prints its findings to stderr — read them — and establishing real
   absence takes the three steps in
   [commands](references/commands.md#establishing-that-a-paper-is-not-in-the-library).
+- **`bib text` without `--all` is an excerpt.** When more text remains, stdout ends
+  with a `[…truncated: …]` line and stderr carries a note; don't conclude from an
+  excerpt that a paper was only partly ingested, and don't discard stderr
+  (`2>/dev/null`), which is also where a citation-only stub is flagged.
 - **Library location is a real trade-off.** A library inside a cloud-synced folder
   (Google Drive, etc.) is browsable everywhere, but **moving hundreds of files
   into it triggers a heavy one-time cascade** — the cloud client re-syncs every
@@ -217,12 +221,11 @@ specific notes:
 - **libkit is the upstream to push generic fixes to.** Bug or missing capability in
   the store/embedding/cache layer → issue + PR on libkit, not a local workaround.
   This skill's needs have already driven several upstream libkit fixes.
-- **Run the tests** (`tests/`): `uv run --with pytest --with httpx pytest
-  skills/bibliographer/tests/ -q` runs the pure helper tests in well under a second
-  (add `--with "libkit>=0.2.2" --with diskcache --with platformdirs` to include the
-  store integration test, which uses a fake embedder + Markdown loader — no model
-  or keys). Add a test when you add behavior; run network-touching changes against
-  a throwaway `--home`.
+- **Run the tests** (`tests/`): `uv run --with-requirements
+  skills/bibliographer/scripts/bib.py --with pytest pytest skills/bibliographer/tests/ -q`.
+  The store tests use a fake embedder + Markdown loader, so they need no model or
+  keys (DuckDB downloads its extensions the first time). Add a test when you add
+  behavior; run network-touching changes against a throwaway `--home`.
 - **Never hand-edit `catalog.duckdb` or move files manually** — go through `bib`.
 
 ## References

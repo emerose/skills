@@ -24,7 +24,8 @@ file + metadata. Four document *kinds*, distinguished by the `kind` metadata key
   carrying its **outcome + strength + claim kind** so a hit is honest (a contradicted `xfail` or
   weak claim never reads as plain positive evidence). Keyed by a stable `claim_id`
   (`<exp_id>::<test-file>::<node>`, reproducible across runs/machines). Index with
-  **`sci index-claims <exp>`** (reads `grounding_report.json`); search with
+  **`sci index-claims <exp>`**, `sci index-claims program` or `sci index-claims --all` (reads
+  `grounding_report.json`; see [derive-claims.md](derive-claims.md#claims-feed-the-store)); search with
   **`sci query "…" --kind claim`**. The highest-value searchable evidence (see
   [derive-claims.md](derive-claims.md) and [review-audit.md](review-audit.md)).
 
@@ -77,6 +78,8 @@ sci init                                    # create the store + .gitignore entr
 sci index "K1-000000"                        # index one experiment (by id or path)
 sci reindex                                 # (re)index every experiment folder
 sci index-claims "K1-000000"                 # index grounded claims from grounding_report.json
+sci index-claims program                     # claims that belong to no single experiment
+sci index-claims --all                       # every experiment + program/
 sci list [--kind file|claim --experiment K1-000000]
 sci show K1-000000                           # one experiment + its files
 sci search "V1234567"                        # metadata search (ids/assays/ASOs/paths/tags)
@@ -94,8 +97,9 @@ sci meta K1-000000                           # show experiment.yml structured me
   paths, tags). For "the V1234567 study", "files tagged X".
 - **`sci query`** — libkit hybrid vector + BM25 *inside the indexed content* (summaries, protocols,
   reports, tabular schemas, **and claims**). For concepts and results — "where's the dose-dependent
-  gait effect". **Internal summaries/READMEs and grounded claims are the highest-value hits.** Add
-  `--kind experiment|file|claim` to scope.
+  gait effect". **Internal summaries/READMEs and grounded claims are the highest-value hits.**
+  Claims share one ranking with file text, so an unfiltered query can return only files; ask for them
+  with `--kind claim`. `--kind experiment|file|claim|report|entity` scopes a query.
 
 **Pulling exact numbers.** `query`/`search` *find* the right file; to read precise values, open it
 (`sci read <path>`, or the recorded `path` from `sci file <path>`).

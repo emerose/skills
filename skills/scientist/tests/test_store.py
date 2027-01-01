@@ -5,6 +5,7 @@ Skipped automatically if libkit isn't installed. Needs network the first time
 DuckDB fetches its vss/fts extensions (cached thereafter).
 """
 
+import argparse
 import asyncio
 import hashlib
 import struct
@@ -15,6 +16,7 @@ libkit = pytest.importorskip("libkit")
 
 from scientist.store._store import Store  # noqa: E402
 from scientist.store import _meta  # noqa: E402
+from scientist.store._cli_index import cmd_index_claims  # noqa: E402
 from libkit import Library, LibraryConfig  # noqa: E402
 from libkit.concurrency import ConcurrencyHint  # noqa: E402
 from libkit.loaders.markdown import MarkdownLoader  # noqa: E402
@@ -330,3 +332,81 @@ def test_replace_experiment_claims_scoped_to_exp(store):
         assert len(await store.claims("K1-000000")) == 0
         assert len(await store.claims("K1-111111")) == 1
     _run(store, go)
+
+
+# --------------------------------------------------------------------------- #
+# index-claims: program-level claims and --all
+# --------------------------------------------------------------------------- #
+def _index_args(experiment=None, *, all=False, report=None, json=True):
+    return argparse.Namespace(experiment=experiment, all=all, report=report, json=json)
+
+
+def _write_report(folder, module, statement):
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "grounding_report.json").write_text(json.dumps({"claims": [
+        {"id": f"{module}::test_a", "statement": statement, "outcome": "passed",
+         "strength": "strong", "kind": "result"}]}))
+
+
+def _claim_tests(folder):
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "test_x.py").write_text("def test_a():\n    pass\n")
+
+
+def test_index_claims_accepts_program(store, capsys):
+    _write_report(store.home / "program" / "analysis", "test_p.py", "Widgets agree.")
+
+    async def go():
+        await cmd_index_claims(store, _index_args("program"))
+        return await store.claims("program")
+
+    claims = asyncio.run(go())
+    assert [c["claim_id"] for c in claims] == ["program::test_p.py::test_a"]
+    assert json.loads(capsys.readouterr().out)["exp_id"] == "program"
+
+
+def test_index_claims_all_covers_experiments_and_program(store, capsys):
+    home = store.home
+    _write_report(home / "K1-000001 - Toy" / "analysis", "test_e.py", "Toy turns blue.")
+    _write_report(home / "program" / "analysis", "test_p.py", "Widgets agree.")
+
+    async def go():
+        await cmd_index_claims(store, _index_args(all=True))
+        return await store.claims()
+
+    claims = asyncio.run(go())
+    assert {c["exp_id"] for c in claims} == {"K1-000001", "program"}
+    out = json.loads(capsys.readouterr().out)
+    assert out["failed"] == [] and out["other_reports"] == []
+
+
+def test_index_claims_all_names_what_it_left_out(store, capsys):
+    home = store.home
+    _write_report(home / "K1-000001 - Toy" / "analysis", "test_e.py", "Toy turns blue.")
+    # claim tests whose report sits outside the default locations
+    stray = home / "K1-000002 - Gadget" / "analysis" / "claims"
+    _claim_tests(stray)
+    _write_report(stray, "test_x.py", "Gadget hums.")
+    broken = home / "K1-000003 - Gizmo"
+    broken.mkdir()
+    (broken / "grounding_report.json").write_text("{not json")
+
+    async def go():
+        with pytest.raises(SystemExit) as stop:
+            await cmd_index_claims(store, _index_args(all=True))
+        assert stop.value.code == 1
+        return await store.claims()
+
+    claims = asyncio.run(go())
+    assert [c["exp_id"] for c in claims] == ["K1-000001"]   # the rest still got indexed
+    out = json.loads(capsys.readouterr().out)
+    assert [f["exp_id"] for f in out["failed"]] == ["K1-000002", "K1-000003"]
+    assert out["other_reports"] == [
+        "K1-000002 - Gadget/analysis/claims/grounding_report.json"]
+
+
+@pytest.mark.parametrize("kwargs", [{}, {"experiment": "program", "all": True},
+                                    {"all": True, "report": "r.json"}])
+def test_index_claims_rejects_ambiguous_requests(store, kwargs):
+    with pytest.raises(SystemExit):
+        asyncio.run(cmd_index_claims(store, _index_args(**kwargs)))

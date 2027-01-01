@@ -7,7 +7,8 @@ temporal history. Closes the pipeline `raw → data → analysis → claims`.
 
 > The machinery lives in the `scientist` package as the top-level `grounding` + `experiments`
 > packages plus the pytest plugin (auto-loaded via the `pytest11` entry point). Run claims
-> zero-install with `uv run --with-editable skills/scientist pytest <exp>/analysis/claims`.
+> zero-install with
+> `uv run --with-editable skills/scientist pytest <exp>/analysis/claims --grounding-out <exp>/analysis`.
 > Full design: [SPEC.md](../SPEC.md). Step-by-step authoring: [references/playbook.md](playbook.md).
 
 ## Two packages (the generic machinery)
@@ -153,14 +154,17 @@ Claims auto-load the plugin via the `pytest11` entry point; run them zero-instal
 `uv run --with-editable skills/scientist` (no persistent install):
 
 ```
-uv run --with-editable skills/scientist pytest "<exp>/analysis/claims"                 # one experiment
+uv run --with-editable skills/scientist pytest "<exp>/analysis/claims" --grounding-out "<exp>/analysis"   # one experiment
+uv run --with-editable skills/scientist pytest program/claims --grounding-out program/analysis           # program-level claims
 uv run --with-editable skills/scientist pytest <exp1>/analysis/claims <exp2>/... --grounding-out DIR   # combined
 ```
 
 Program-wide rollup: `SCIENTIST_HOME=… uv run --with-editable skills/scientist python skills/scientist/scripts/rollup.py`.
 
 Emits `grounding_report.md` + `.json` (per claim: `{id, statement, outcome, kind, strength, caveats,
-evidence, inputs+shas, reconcile, drift?}`).
+evidence, inputs+shas, reconcile, drift?}`). **Pass `--grounding-out` for any report you mean to keep:**
+without it the report lands in pytest's rootdir (often the tree root), where `sci index-claims` does not
+look. A combined multi-folder run is for reading, not indexing.
 
 ### Claims feed the store
 
@@ -168,16 +172,25 @@ The grounding report is the source for indexing claims into libkit as searchable
 Run the claims, then index them:
 
 ```bash
-uv run --with-editable skills/scientist pytest "<exp>/analysis/claims"   # writes grounding_report.json
-sci index-claims "<exp>"                                                 # index those claims into the store
+uv run --with-editable skills/scientist pytest "<exp>/analysis/claims" --grounding-out "<exp>/analysis"
+sci index-claims "<exp>"      # index one experiment's claims into the store
+sci index-claims program      # the program-level claims (program/analysis/grounding_report.json)
+sci index-claims --all        # every experiment plus program/
 ```
 
 `sci index-claims` reads `<exp>/analysis/grounding_report.json` (or `<exp>/grounding_report.json`, or
 `--report PATH`), upserts each claim as a `kind=claim` document — embedded on its **statement**,
 carrying its **outcome + strength + claim kind** — keyed by a stable `claim_id`
 (`<exp_id>::<test-file>::<node>`, reproducible across runs/machines). It then prunes any claims dropped
-from the report, so the store mirrors the latest run. Search them with `sci query "…" --kind claim`,
-which surfaces the outcome + strength so a contradicted (`xfail`) or weak claim is never shown as plain
+from the report, so the store mirrors the latest run.
+
+`--all` reads only the two default locations in each experiment folder and `program/`. It names each
+folder that has claim tests but no readable report there (and exits 1), and lists reports it ignored
+elsewhere in the tree; re-run those claims with `--grounding-out`, or index one with `--report`.
+
+Search them with `sci query "…" --kind claim`. **Pass `--kind claim` whenever you want claims:** without
+it, claims are ranked together with file text, and a few long files can fill every result. The flag also
+surfaces the outcome + strength so a contradicted (`xfail`) or weak claim is never shown as plain
 positive evidence. See [search-index.md](search-index.md) and [review-audit.md](review-audit.md).
 
 Program-wide rollup, drift, and the traceability story live in [review-audit.md](review-audit.md).

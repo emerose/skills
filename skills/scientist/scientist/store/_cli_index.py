@@ -19,6 +19,9 @@ from . import _files, _meta
 from ._store import STORE_DIRNAME, Store
 from ._cli_common import MAX_EMBED_BYTES, _find_experiment_dir
 
+# The tree folder that owns cross-experiment claims, and its exp_id in claim ids.
+PROGRAM = "program"
+
 
 async def cmd_init(store: Store, _args: argparse.Namespace) -> None:
     # opening already created the store; ensure a .gitignore covers it.
@@ -159,9 +162,10 @@ def _load_grounding_report(exp_dir: Path, override: str | None) -> tuple[Path, l
     if report_path is None:
         candidates = [Path(override)] if override else provenance.report_candidates(exp_dir)
         looked = ", ".join(str(p) for p in candidates)
+        claims_dir = exp_dir / ("claims" if exp_dir.name == PROGRAM else "analysis/claims")
         die(f"no grounding report found (looked: {looked}). Run the claims first, e.g.\n"
             f"  uv run --with-editable skills/scientist pytest "
-            f"\"{exp_dir / 'analysis' / 'claims'}\"")
+            f"\"{claims_dir}\" --grounding-out \"{exp_dir / 'analysis'}\"")
     try:
         data = provenance.load_report(report_path)
     except (OSError, ValueError) as e:
@@ -172,18 +176,21 @@ def _load_grounding_report(exp_dir: Path, override: str | None) -> tuple[Path, l
     return report_path, claims
 
 
-async def cmd_index_claims(store: Store, args: argparse.Namespace) -> None:
-    """Index the grounded claims from an experiment's grounding_report.json into the
-    libkit store as ``kind=claim`` documents, then prune any claims that have been
-    removed from the report (rebuildable store)."""
-    import json
+def _find_claim_unit(home: Path, ident: str) -> tuple[Path, str] | None:
+    """``(folder, exp_id)`` for something that can own claims: an experiment, or the
+    tree's ``program/`` folder (claims that belong to no single experiment)."""
+    program = (home / PROGRAM).resolve()
+    if program.is_dir() and (ident == PROGRAM or Path(ident).resolve() == program):
+        return program, PROGRAM
+    found = _find_experiment_dir(home, ident)
+    return (found[0], found[1]["exp_id"]) if found else None
 
-    found = _find_experiment_dir(store.home, args.experiment)
-    if not found:
-        die(f"no experiment matching {args.experiment!r} under {store.home}")
-    exp_dir, parsed = found
-    exp_id = parsed["exp_id"]
-    report_path, claims = _load_grounding_report(exp_dir, args.report)
+
+async def _index_report_claims(store: Store, exp_id: str,
+                               claims: list[dict[str, Any]]) -> tuple[int, int]:
+    """Upsert one report's claims under ``exp_id`` and prune those no longer in it.
+    Returns ``(indexed, pruned)``."""
+    import json
 
     indexed_ids: list[str] = []
     for claim in claims:
@@ -206,10 +213,89 @@ async def cmd_index_claims(store: Store, args: argparse.Namespace) -> None:
         await store.upsert_claim(rec)
         indexed_ids.append(claim_id)
 
-    pruned = await store.replace_experiment_claims(exp_id, indexed_ids)
+    return len(indexed_ids), await store.replace_experiment_claims(exp_id, indexed_ids)
+
+
+async def cmd_index_claims(store: Store, args: argparse.Namespace) -> None:
+    """Index grounded claims from ``grounding_report.json`` into the libkit store as
+    ``kind=claim`` documents, then prune any claims that have been removed from the
+    report (rebuildable store). One experiment, ``program``, or ``--all``."""
+    if bool(args.experiment) == bool(args.all):
+        die("give one of: an experiment, `program`, or --all")
+    if args.all:
+        if args.report:
+            die("--report names one report; it cannot be combined with --all")
+        await _index_all_claims(store, args)
+        return
+
+    found = _find_claim_unit(store.home, args.experiment)
+    if not found:
+        die(f"no experiment matching {args.experiment!r} under {store.home}")
+    exp_dir, exp_id = found
+    report_path, claims = _load_grounding_report(exp_dir, args.report)
+    indexed, pruned = await _index_report_claims(store, exp_id, claims)
     if args.json:
         emit_json({"exp_id": exp_id, "report": store.relpath(report_path),
-                   "indexed": len(indexed_ids), "pruned": pruned})
+                   "indexed": indexed, "pruned": pruned})
     else:
-        print(f"indexed {len(indexed_ids)} claims for {exp_id} "
+        print(f"indexed {indexed} claims for {exp_id} "
               f"(from {store.relpath(report_path)}); pruned {pruned} stale")
+
+
+async def _index_all_claims(store: Store, args: argparse.Namespace) -> None:
+    """``index-claims --all``: every experiment plus ``program/``, from the default report
+    locations. Names what it could not index, and exits 1 if claims were left out."""
+    units: list[tuple[Path, str]] = []
+    for child in sorted(store.home.iterdir()):
+        if not child.is_dir():
+            continue
+        if child.name == PROGRAM:
+            units.append((child.resolve(), PROGRAM))
+        elif parsed := _meta.parse_experiment_dirname(child.name):
+            units.append((child.resolve(), parsed["exp_id"]))
+
+    done: list[dict[str, Any]] = []
+    failed: list[dict[str, str]] = []
+    used: set[Path] = set()
+    for folder, exp_id in units:
+        report_path = provenance.find_report(folder)
+        if report_path is None:
+            if any(any((folder / d).rglob("test_*.py")) for d in ("analysis/claims", "claims")):
+                failed.append({"exp_id": exp_id, "reason": "has claim tests but no report at "
+                               "analysis/grounding_report.json or grounding_report.json"})
+            continue
+        used.add(report_path.resolve())
+        try:
+            claims = provenance.claims_of(provenance.load_report(report_path))
+        except (OSError, ValueError) as e:
+            failed.append({"exp_id": exp_id,
+                           "reason": f"could not read {store.relpath(report_path)}: {e}"})
+            continue
+        if claims is None:
+            failed.append({"exp_id": exp_id,
+                           "reason": f"{store.relpath(report_path)} has no 'claims' list"})
+            continue
+        indexed, pruned = await _index_report_claims(store, exp_id, claims)
+        done.append({"exp_id": exp_id, "report": store.relpath(report_path),
+                     "indexed": indexed, "pruned": pruned})
+        if not args.json:
+            print(f"  {exp_id}: {indexed} claims, pruned {pruned} stale "
+                  f"(from {store.relpath(report_path)})", flush=True)
+
+    # Reports elsewhere in the tree (the tree root, a claims/ folder, …) are not guessed
+    # at: they may be stale or combine several experiments.
+    other = sorted(
+        store.relpath(p) for p in store.home.rglob("grounding_report.json")
+        if p.resolve() not in used
+        and not {".git", STORE_DIRNAME} & set(p.relative_to(store.home).parts)
+    )
+    if args.json:
+        emit_json({"indexed": done, "failed": failed, "other_reports": other})
+    else:
+        print(f"indexed {sum(d['indexed'] for d in done)} claims from {len(done)} reports")
+        for f in failed:
+            print(f"  NOT INDEXED {f['exp_id']}: {f['reason']}")
+        for path in other:
+            print(f"  ignored report outside the default locations: {path}")
+    if failed:
+        raise SystemExit(1)

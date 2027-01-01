@@ -9,6 +9,7 @@ the registry seam itself is exercised in test_registry.py.)
 """
 
 import json
+import os
 import shutil
 from pathlib import Path
 
@@ -363,6 +364,22 @@ def test_parse_sections():
     headings = [s["heading"] for s in sec["sections"]]
     assert headings == ["Methods", "Results"]
     assert sec["sections"][1]["summary"] == "No mortality observed."
+
+@pytest.mark.parametrize("claims", ["claims", "analysis/claims"])
+def test_stale_grounding_sees_program_and_experiment_claim_modules(tmp_path, claims):
+    unit = tmp_path / ("program" if claims == "claims" else "K1-230101 - kd study")
+    (unit / claims).mkdir(parents=True)
+    (unit / "analysis").mkdir(exist_ok=True)
+    report = unit / "analysis" / "grounding_report.json"
+    report.write_text('{"claims": []}', encoding="utf-8")
+    module = unit / claims / "test_kd.py"
+    module.write_text("# claims\n", encoding="utf-8")
+    base = report.stat().st_mtime
+    os.utime(module, (base + 100, base + 100))
+
+    [warning] = R.stale_grounding_warnings(tmp_path)
+    assert warning["modules"] == [module.relative_to(tmp_path).as_posix()]
+
 
 def test_report_scope_program_vs_experiment(tmp_path):
     prog = tmp_path / "program" / "reports" / "tox" / "report.md"

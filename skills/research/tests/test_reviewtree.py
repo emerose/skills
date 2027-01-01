@@ -2,9 +2,7 @@
 
 Builds review trees on disk (no bibliographer library: leaf `[lit:]` cites resolve to Phase-2
 paper-claims in the store) and exercises the tree audit, the per-node grounding overlay, staleness,
-and the depth-first render. Run::
-
-    uv run --with-editable skills/scientist pytest skills/scientist/tests/test_reviewtree.py -q
+and the depth-first render. Run: see ``conftest.py``.
 """
 from __future__ import annotations
 

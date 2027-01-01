@@ -2,12 +2,12 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = [
-#   "pyyaml>=6.0",
+#   "pyyaml>=6.0.5",
 #   "libkit>=0.5.0",
 #   "chonkie>=1.0,<2",  # libkit 0.5 imports a name chonkie 2 removed
 #   "duckdb>=1.0,<2",  # libkit 0.5 text search fails to bind on duckdb 2
-#   "platformdirs>=4.0",
-#   "pytest-grounding>=0.0.3",
+#   "platformdirs>=4.16",
+#   "pytest-grounding>=0.0.4",
 # ]
 # ///
 """research CLI — zero-install entry point for the literature layer.

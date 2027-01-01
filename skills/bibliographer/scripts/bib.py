@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run --quiet --script
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["libkit>=0.5.0", "chonkie>=1.0,<2", "duckdb>=1.0,<2", "pypdf>=4.0", "httpx>=0.27", "diskcache>=5.6", "platformdirs>=4.0"]
+# dependencies = ["libkit>=0.5.0", "chonkie>=1.0,<2", "duckdb>=1.0,<2", "pypdf>=7.4", "httpx>=0.29", "diskcache>=5.6.4", "platformdirs>=4.16"]
 # ///
 """bib - a libkit-backed bibliographer for a collection of academic articles.
 
@@ -1580,7 +1580,9 @@ async def cmd_text(args: argparse.Namespace, store: BiblioStore) -> None:
     the abstract. Default prints a bounded excerpt (the first ``_DEFAULT_TEXT_CHARS``) so a
     naive call never dumps ~20k tokens into a context window; --offset/--chars page through
     it and --all prints the whole text (the clean-pipe path, e.g. ``bib text K --all | grep``).
-    The size note goes to stderr so the pipe stays pure and flags when more text remains.
+    The size note goes to stderr. When text remains past the window, stdout also ends with
+    a ``[…truncated: …]`` line, so a reader that discards stderr still sees the excerpt is
+    partial; a window that reaches the end adds nothing, so the pipe stays pure.
     NOTE: shell ``grep`` is a coarse locator, not the quote-check — it does not fold unicode
     dashes / markdown emphasis / split whitespace the way grounding does, so a grep miss is
     not authoritative.
@@ -1649,6 +1651,12 @@ async def cmd_text(args: argparse.Namespace, store: BiblioStore) -> None:
     if not window.strip():
         print(f"(no stored text at offset {offset})", file=sys.stderr)
     print(window)
+    if truncated:
+        # In-band too: readers often discard stderr, and without this an excerpt on
+        # stdout looks exactly like a complete short document. Never printed when the
+        # window reaches the end, so `--all | grep` stays pure.
+        print(f"[…truncated: showing chars {offset + 1}–{shown_end} of {total} ({tok} tokens). "
+              f"Use --all for full text, or --offset {shown_end} to continue.]")
 
 
 async def cmd_tag(args: argparse.Namespace, store: BiblioStore) -> None:
