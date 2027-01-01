@@ -11,20 +11,46 @@ something new, write the claim first — reports never re-litigate grounding (se
 
 ## Writing style & structure
 
-A report is a scientific document, not a blog post or a pitch. Write it the way a careful
-experimentalist writes for peers.
+**Plain language is the default for scientific reports.** Write for a scientifically engaged
+reader who may work outside the immediate specialty. Lead with the finding and arrange the
+evidence so the reader can find, understand and use it. Keep the technical detail needed to
+assess the result.
 
-**Voice.** Formal and precise, but not stuffy or pedantic. Use technical terms correctly
-and only where they earn their place — explain or avoid jargon a careful reader outside the
-sub-field wouldn't share. Keep sentences crisp, concrete, and short; prefer the active
-voice and a real subject ("ASO-12 knocks down…", not "it was observed that knockdown
-occurred"). State results plainly and let the numbers carry the weight — avoid rhetorical
-flourish, hype, and editorializing ("strikingly", "remarkably", "a game-changer"), but
-don't overcorrect into dry, robotic list-prose either. **Above all, do not sound like an
-LLM:** no throat-clearing ("It is important to note that…"), no hedging clichés ("plays a
-crucial role", "delve into"), no tidy rule-of-three summaries, no restating the heading in
-the first sentence of each section. If a sentence could open any report on any topic,
-delete it.
+**Voice.** Prefer familiar words, concrete subjects and active verbs. Use a technical term when
+it adds precision; define it where it first matters and use it consistently. Define equation
+symbols beside the equation. Split sentences that carry several separate assertions, without
+separating a result from the conditions that qualify it. Use connected paragraphs; use lists
+and tables when they make comparisons or sequences easier to follow.
+
+State the result directly. Avoid unnecessary jargon, heavy noun phrases, invented compound
+labels, rhetorical contrasts ("this is X, not Y"), and repeated "leaves X unresolved" endings.
+Keep a contrast when it explains a real scientific distinction. Avoid throat-clearing
+("It is important to note"), hedging clichés ("plays a crucial role"), hype ("remarkably"),
+tidy rule-of-three summaries, and first sentences that repeat their headings. Let the evidence
+carry the emphasis. Concise wording must still read naturally rather than as a string of
+fragments.
+
+The reader-focused principles of [ISO 24495-1:2023](https://www.iso.org/standard/78907.html),
+the [Plain English Campaign's guidance](https://www.plainenglish.co.uk/free-guides), and
+[ASD-STE100](https://www.asd-ste100.org/STE_faq.html) inform this default. Apply their useful
+principles to scientific writing; do not claim formal compliance, impose the STE controlled
+vocabulary, or remove necessary detail to meet a sentence-length or readability score.
+
+**Precision survives the edit.** Preserve numerical values, units, denominators, uncertainty,
+evidence grades, and the scope of the source: species, tissue, cell type, assay, route, dose
+history and sampling time where they affect interpretation. Keep measured results distinct
+from assumptions, model predictions and proposed experiments. Keep negative results distinct
+from missing or inconclusive evidence, and associations distinct from causal findings.
+Place each important caveat beside the result it qualifies. Retain contradictory findings
+and positive findings with the same care.
+
+Avoid shortcuts that change meaning. For example, a half-span EC50 gives the concentration
+that produces a response halfway between the fitted baseline and plateau; the concentration
+itself is not the midpoint of those responses. "Biallelic expression" concerns parental origin,
+not the total number of gene copies. An assumed scenario range is not a confidence interval.
+"This study did not test X" must not become "X has never been tested." A clearer sentence
+must not increase or decrease the evidence grade or turn a limitation of the reviewed records
+into a claim about the entire field.
 
 **Structure.** Follow the traditional scientific shape, including only the parts a given
 report needs:
@@ -403,6 +429,29 @@ the assumptions section names every weak step, and the report has cleared the fr
 **§3 prose↔claims pass** and the **voice/tone review** (no blocking findings in either) — see
 "Required: a voice/tone review".
 
+## Editing for clarity without changing the science
+
+Keep an identifiable pre-edit version when rewriting an existing report. For a substantive
+prose edit, compare the old and new numerical values, signs, units, denominators, equations,
+table entries, citation markers and figure/link targets. Use a script for inventories and
+inspect each difference. A matching inventory cannot establish that a value still describes
+the same quantity or that a citation still supports its sentence.
+
+Give the fresh-context §3 and voice reviewer both versions, the resolved claims and source
+quotations, and the current audit advisories. Ask explicitly whether the edit changed an
+endpoint, population, causal claim, degree of certainty or scope of an absence claim; dropped
+a caveat or contrary result; or made a technical explanation misleading. The reviewer must
+check the corrected final text. Record the reviewed report hash and any remaining findings.
+These checks are part of the existing finalization reviews below, not an additional review
+cycle. Keep review records and comparison details outside the scientific narrative.
+
+Rerun the citation/figure audit, regenerate the delivered document and inspect equations,
+units, tables, figure captions and references. When data, analyses and claims are unchanged,
+retain their existing validation records; a wording edit alone does not require repeating
+experiments, literature searches or numerical tests. If the edit exposes a scientific error,
+stale evidence or an unsupported claim, resolve it through the normal grounding workflow and
+identify that correction separately from the style change.
+
 ## Keeping a report current — scoped update by default, full regeneration only on request
 
 A finished report is kept current in steady state by **scoped, incremental update — not by
@@ -577,6 +626,13 @@ voice rules ARE the rubric — do not paraphrase them), and have it flag every v
   assumed" — each report stands on its own.
 - **density**: em-dash/parenthetical pile-ups and robotic list-prose that defeat "crisp, concrete,
   short".
+- **unnecessary difficulty**: undefined technical terms or equation symbols, inconsistent names
+  for the same quantity, heavy noun phrases, formulaic contrasts, and repetitive uncertainty
+  wording. Suggest clearer wording while preserving the conditions and evidence strength.
+
+For an editorial rewrite, also apply *Editing for clarity without changing the science* above.
+A simplification that changes scientific meaning is a blocking §3 finding, even when it reads
+more smoothly. Necessary caveats and precise technical terms are not voice defects.
 
 It must return, per finding: the line, the offending text, which rule it breaks, and a concrete
 rewrite. **Blocking** (fix before final): any structural LLM-tell, announcing/throat-clearing

@@ -314,6 +314,14 @@ it rests on, in the sentence that uses it**, and treat the bound as provisional.
 
 ### Finalization: the §3 prose↔claims pass and the voice/tone review
 
+Plain, precise English is the report default. Follow the writing guidance in
+[report-authoring.md](report-authoring.md#writing-style--structure), preserving evidence grades,
+source scope and caveats. A substantive wording edit also follows its
+[meaning-preservation checks](report-authoring.md#editing-for-clarity-without-changing-the-science):
+compare the original and revised quantities, equations and citations, then review their meaning.
+Unchanged data and calculations retain their existing validation; rerun the report audit and
+inspect the regenerated document.
+
 Two fresh-context subagent reviews are **mandatory before a report is final**, alongside the
 `sci report` audit (not after it): the **§3 prose↔claims pass** (does every quantitative sentence
 map to a claim that contains that value; is each citation on-topic; is any number a `derived`
